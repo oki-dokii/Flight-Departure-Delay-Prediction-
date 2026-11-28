@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+from importlib.metadata import version
 from pathlib import Path
 from zipfile import ZipFile
 from zoneinfo import ZoneInfo, reset_tzpath
@@ -12,6 +13,7 @@ import pandas as pd
 from timezonefinder import TimezoneFinder
 
 from src.download import RAW
+from src.history import builder_identity, file_sha256, flight_ids
 from src.splits import DEVELOPMENT_END, OBSERVED, START, TEST_END, TEST_START, TIME
 
 OUTPUT = Path("data/processed")
@@ -24,6 +26,15 @@ TEXT_COLUMNS = {
     "DepTimeBlk", "ArrTimeBlk", "CancellationCode",
     *(f"Div{i}{column}" for i in range(1, 6) for column in ("Airport", "TailNum")),
 }
+
+HISTORY_CONTEXT_NAME = "flights_history_context.parquet"
+HISTORY_POLICY = (
+    "clean_month: exact raw duplicates removed; cancelled/unknown excluded; "
+    "diverted retained; known origin zone; valid HHMM and integer delay in "
+    "[-1440,10080] minutes; pinned tzdata; ambiguous/nonexistent schedules and "
+    "inconsistent departure clocks excluded; LATE = delay >= 15; "
+    "membership by reconstructed scheduled UTC; labels observable at actual departure"
+)
 
 
 def load_airports(path):
@@ -124,12 +135,22 @@ def prepare(raw, output, *, holdout=False):
     zones = {}
     output.mkdir(parents=True, exist_ok=True)
     target = output / ("flights_holdout.parquet" if holdout else "flights_development.parquet")
-    partial = target.with_suffix(".part")
-    writer = None
+    targets = {"holdout" if holdout else "development": target}
+    if holdout:
+        targets["context"] = output / HISTORY_CONTEXT_NAME
+    partials = {key: path.with_suffix(".part") for key, path in targets.items()}
+    writers, schemas = {}, {}
     report = {}
+    sources = {"airports.csv": file_sha256(raw / "airports.csv")} if holdout else {}
+    context_rows = 0
+    context_bounds = {name: [None, None] for name in (TIME, OBSERVED)}
     try:
-        for month in (range(11, 13) if holdout else range(1, 11)):
+        # October local schedules can spill into the UTC gap. Read all adjacent
+        # archives, reconstruct timestamps once, then select by UTC, never month.
+        for month in (range(10, 13) if holdout else range(1, 11)):
             archive = raw / f"On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_{month}.zip"
+            if holdout:
+                sources[archive.name] = file_sha256(archive)
             with ZipFile(archive) as source:
                 tables = [name for name in source.namelist() if name.lower().endswith(".csv")]
                 if len(tables) != 1:
@@ -150,7 +171,7 @@ def prepare(raw, output, *, holdout=False):
                     airport = airports.loc[origin]
                     zones[origin] = finder.timezone_at(lng=airport.longitude_deg, lat=airport.latitude_deg)
 
-            cleaned, counts = clean_month(frame, zones, start=TEST_START if holdout else START,
+            cleaned, counts = clean_month(frame, zones, start=DEVELOPMENT_END if holdout else START,
                                           end=TEST_END if holdout else DEVELOPMENT_END)
             if holdout:
                 for dest, group in cleaned.groupby("Dest"):
@@ -163,29 +184,64 @@ def prepare(raw, output, *, holdout=False):
                         cleaned.loc[group.index[bad], name] = pd.NaT
             del frame
             cleaned.insert(0, "flight_id", prefix + cleaned.index.astype(str))
+            flight_ids(cleaned, strict=True)
             cleaned.sort_values(TIME, kind="stable", inplace=True)
-            table = pa.Table.from_pandas(cleaned, preserve_index=False)
-            if writer is None:
-                schema = table.schema
-                writer = pq.ParquetWriter(partial, schema, compression="zstd", compression_level=6)
-            writer.write_table(table.cast(schema, safe=True))
-            del table, cleaned
+            partitions = {"development": cleaned}
+            if holdout:
+                partitions = {
+                    "holdout": cleaned.loc[cleaned[TIME].between(TEST_START, TEST_END, inclusive="left")],
+                    "context": cleaned.loc[cleaned[TIME].between(DEVELOPMENT_END, TEST_START, inclusive="left")],
+                }
+                context = partitions["context"]
+                context_rows += len(context)
+                for name in context_bounds:
+                    if len(context):
+                        lo, hi = context_bounds[name]
+                        context_bounds[name] = [min(lo, context[name].min()) if lo is not None else context[name].min(),
+                                                max(hi, context[name].max()) if hi is not None else context[name].max()]
+            for key, rows in partitions.items():
+                table = pa.Table.from_pandas(rows, preserve_index=False)
+                if key not in writers:
+                    schemas[key] = table.schema
+                    writers[key] = pq.ParquetWriter(partials[key], table.schema,
+                                                    compression="zstd", compression_level=6)
+                writers[key].write_table(table.cast(schemas[key], safe=True))
+            del table, cleaned, partitions
             report[prefix.rstrip("-")] = counts
             print(json.dumps({prefix.rstrip("-"): counts}), flush=True)
 
-        writer.close()
-        writer = None
-        os.replace(partial, target)
-        (output / "cleaning_counts.json").write_text(json.dumps(report, indent=2) + "\n")
-    finally:
-        if writer is not None:
+        for writer in writers.values():
             writer.close()
-        partial.unlink(missing_ok=True)
+        writers.clear()
+        for key, path in targets.items():
+            os.replace(partials[key], path)
+        report_name = "holdout_cleaning_counts.json" if holdout else "cleaning_counts.json"
+        (output / report_name).write_text(json.dumps(report, indent=2) + "\n")
+        if holdout:
+            context_path = targets["context"]
+            provenance = {
+                "artifact_sha256": file_sha256(context_path), "rows": context_rows,
+                "scheduled_start_inclusive": str(DEVELOPMENT_END),
+                "scheduled_end_exclusive": str(TEST_START),
+                "observed_bounds": {name: [str(v) if v is not None else None for v in bounds]
+                                    for name, bounds in context_bounds.items()},
+                "cleaning_policy": HISTORY_POLICY, "cleaning_counts": report,
+                "source_sha256": sources, "builder": builder_identity(),
+                "dependencies": {name: version(name) for name in ("tzdata", "timezonefinder", "pandas")},
+            }
+            context_path.with_suffix(".json").write_text(json.dumps(provenance, indent=2) + "\n")
+    finally:
+        for writer in writers.values():
+            writer.close()
+        for partial in partials.values():
+            partial.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw", type=Path, default=RAW)
     parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--holdout", action="store_true",
+                        help="Frozen final preparation only: reserved targets plus gap history context")
     options = parser.parse_args()
-    prepare(options.raw, options.output)
+    prepare(options.raw, options.output, holdout=options.holdout)

@@ -5,8 +5,8 @@ development flight IDs from flights_development_phase_b.parquet, along with
 group-specific manifests compatible with P4's read_manifest()/paired_metadata()
 and P1's final_run.py.
 
-Also supports --holdout mode for frozen Nov-Dec 2025 scoring using development
-history and Jan-Dec 2025 ASOS weather observations.
+Frozen --holdout-parquet builds require --history-context-parquet from final
+preparation. History-only rows never become feature targets.
 """
 
 from __future__ import annotations
@@ -23,7 +23,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from src.features import GROUP_PREDICTORS, build_features
-from src.splits import OBSERVED, TIME
+from src.history import builder_identity, combine_history, file_sha256, flight_ids
+from src.prepare import HISTORY_POLICY
+from src.splits import DEVELOPMENT_END, OBSERVED, START, TEST_END, TEST_START, TIME, utc_column
 from src.weather import load_weather_context
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,7 +81,12 @@ def build_phase_b_groups(
     groups: List[str],
     dev_parquet: Path = DEFAULT_DEV_PARQUET,
     holdout_parquet: Optional[Path] = None,
+    history_context_parquet: Optional[Path] = None,
 ) -> None:
+    if holdout_parquet is not None and history_context_parquet is None:
+        raise ValueError("Frozen holdout features require an explicit history context artifact")
+    if history_context_parquet is not None and holdout_parquet is None:
+        raise ValueError("History context is only supplied during frozen final preparation")
     t0 = time.time()
     need_tail = "G3" in groups
     need_weather = any(g in ("G2", "G3") for g in groups)
@@ -87,16 +94,37 @@ def build_phase_b_groups(
     cols = list(BASE_COLUMNS) + (TAIL_COLUMNS if need_tail else [])
     print(f"Loading development dataset from {dev_parquet} ({len(cols)} columns)...")
     dev_df = pq.read_table(dev_parquet, columns=cols).to_pandas(ignore_metadata=True)
-    dev_df[FLIGHT_ID] = dev_df[FLIGHT_ID].astype("string")
+    flight_ids(dev_df, strict=True)
     dev_df = dev_df.set_index(FLIGHT_ID, verify_integrity=True)
+    if not utc_column(dev_df, TIME).between(START, DEVELOPMENT_END, inclusive="left").all():
+        raise ValueError("Development targets outside frozen window")
     print(f"Loaded {len(dev_df):,} development rows in {time.time() - t0:.2f}s.")
 
     if holdout_parquet is not None:
         print(f"Loading holdout dataset from {holdout_parquet}...")
         target_df = pq.read_table(holdout_parquet, columns=cols).to_pandas(ignore_metadata=True)
-        target_df[FLIGHT_ID] = target_df[FLIGHT_ID].astype("string")
+        flight_ids(target_df, strict=True)
         target_df = target_df.set_index(FLIGHT_ID, verify_integrity=True)
-        history_df = pd.concat([dev_df, target_df], axis=0)
+        if not utc_column(target_df, TIME).between(TEST_START, TEST_END, inclusive="left").all():
+            raise ValueError("Holdout targets outside frozen window")
+        # Keep the exploratory G3 chain unchanged; gap context feeds G1 only.
+        history_df = combine_history(dev_df, target_df)
+        context_provenance = json.loads(history_context_parquet.with_suffix(".json").read_text())
+        if (context_provenance["artifact_sha256"] != file_sha256(history_context_parquet)
+                or context_provenance["scheduled_start_inclusive"] != str(DEVELOPMENT_END)
+                or context_provenance["scheduled_end_exclusive"] != str(TEST_START)
+                or context_provenance["cleaning_policy"] != HISTORY_POLICY):
+            raise ValueError("History context provenance differs from frozen preparation contract")
+        context_df = pq.read_table(history_context_parquet, columns=BASE_COLUMNS).to_pandas(ignore_metadata=True)
+        flight_ids(context_df, strict=True)
+        context_df = context_df.set_index(FLIGHT_ID, verify_integrity=True)
+        if (len(context_df) != context_provenance["rows"]
+                or not utc_column(context_df, TIME).between(
+                    DEVELOPMENT_END, TEST_START, inclusive="left").all()):
+            raise ValueError("History context rows outside declared UTC gap")
+        g1_columns = [c for c in BASE_COLUMNS if c != FLIGHT_ID]
+        congestion_history = combine_history(
+            context_df, dev_df[g1_columns], target_df[g1_columns])
         out_base = OUT_DIR / "holdout"
         manifest_prefix = "holdout_manifest"
         source_meta_rel = str(holdout_parquet.relative_to(ROOT))
@@ -104,9 +132,23 @@ def build_phase_b_groups(
     else:
         target_df = dev_df
         history_df = dev_df
+        congestion_history = dev_df
         out_base = OUT_DIR
         manifest_prefix = "manifest"
         source_meta_rel = str(dev_parquet.relative_to(ROOT))
+
+    provenance = {"builder": builder_identity(), "history_rows": len(congestion_history),
+                  "source_sha256": {str(dev_parquet.relative_to(ROOT)): file_sha256(dev_parquet)}}
+    if holdout_parquet is not None:
+        provenance["source_sha256"].update({
+            str(holdout_parquet.relative_to(ROOT)): file_sha256(holdout_parquet),
+            str(history_context_parquet.relative_to(ROOT)): file_sha256(history_context_parquet),
+        })
+        provenance["history_context"] = {
+            "path": str(history_context_parquet.relative_to(ROOT)),
+            "provenance_sha256": file_sha256(history_context_parquet.with_suffix(".json")),
+            **context_provenance,
+        }
 
     weather_obs, station_map = (None, None)
     if need_weather:
@@ -133,6 +175,7 @@ def build_phase_b_groups(
                 weather_obs=weather_obs,
                 station_map=station_map,
                 feature_group=group,
+                congestion_history_df=congestion_history,
             )
             X_out = X[feature_cols].copy()
             X_out.insert(0, FLIGHT_ID, target_df.index.astype("string").values)
@@ -158,6 +201,7 @@ def build_phase_b_groups(
             "feature_spec_revision": REVISION,
             "checkpoints": checkpoints_manifest,
             "predictors": predictors,
+            "history_provenance": provenance,
         }
         manifest_path = MANIFEST_DIR / f"{manifest_prefix}_{group}.json"
         manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n")
@@ -182,11 +226,14 @@ def main():
     )
     parser.add_argument("--dev-parquet", type=Path, default=DEFAULT_DEV_PARQUET)
     parser.add_argument("--holdout-parquet", type=Path, default=None)
+    parser.add_argument("--history-context-parquet", type=Path, default=None,
+                        help="Gap-only operational records from prepare --holdout")
     args = parser.parse_args()
     build_phase_b_groups(
         groups=args.groups,
         dev_parquet=args.dev_parquet,
         holdout_parquet=args.holdout_parquet,
+        history_context_parquet=args.history_context_parquet,
     )
 
 

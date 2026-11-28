@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from src.splits import OBSERVED, TIME
+from src.history import combine_history, flight_ids
 
 CHECKPOINTS: Dict[str, pd.Timedelta] = {
     "t360m": pd.Timedelta(minutes=360),
@@ -92,6 +93,7 @@ def build_features(
     weather_obs: Optional[pd.DataFrame] = None,
     station_map: Optional[pd.DataFrame] = None,
     feature_group: Optional[str] = None,
+    congestion_history_df: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
     """Build feature matrix X for a given prediction checkpoint delta.
 
@@ -103,8 +105,12 @@ def build_features(
     checkpoint_delta : pd.Timedelta
         Time before scheduled departure at which prediction is performed (e.g. 360m or 60m).
     history_df : Optional[pd.DataFrame]
-        Eligible development flight pool used to compute historical congestion and rotation
-        history. If None, defaults to df itself.
+        Operational event pool, independent of training/scoring membership.
+        Events and their labels become observable at actual departure. If None,
+        defaults to df itself. Supply stable flight IDs as index or column.
+    congestion_history_df : Optional[pd.DataFrame]
+        Separate G1 pool including history-only context. Does not alter the
+        exploratory G3 aircraft-chain pool supplied through history_df.
     include_tail : bool, default False
         Legacy flag for Phase A compatibility. Ignored if feature_group is specified.
     weather_obs : Optional[pd.DataFrame]
@@ -163,7 +169,9 @@ def build_features(
     # Group G1: Origin Airport Congestion & Delays by T (Strictly Backward-Looking)
     # =========================================================================
     if use_congestion:
-        X = _add_airport_congestion_features(df, cutoff, X, history_df=history_df)
+        X = _add_airport_congestion_features(
+            df, cutoff, X, history_df=congestion_history_df
+            if congestion_history_df is not None else history_df)
 
     # =========================================================================
     # Group G2: Origin Surface Weather by T (Strict Backward asof Join <= T)
@@ -206,13 +214,17 @@ def _add_airport_congestion_features(
         X["origin_late_rate_3h"] = late_rate_series
         return X
 
+    target_ids = flight_ids(df)
+    # Validate/coalesce even for direct feature callers, before counting events.
+    pool = combine_history(pool, strict=False)
     valid_observed = pool[[OBSERVED, "Origin", "LATE"]].dropna(subset=[OBSERVED, "Origin"])
+    if not valid_observed["LATE"].isin([0, 1]).all():
+        raise ValueError("Observable history requires binary LATE labels")
     three_hours = pd.Timedelta(hours=3)
 
     target_pos_by_origin = (
         df.groupby("Origin", observed=True).indices if "Origin" in df.columns else {}
     )
-    has_target_obs = OBSERVED in df.columns and "LATE" in df.columns
 
     # Group full development set by Origin
     grouped_observed = valid_observed.groupby("Origin", observed=True)
@@ -238,14 +250,14 @@ def _add_airport_congestion_features(
         counts = idx_right - idx_left
         late_sums = late_cumsum[idx_right] - late_cumsum[idx_left]
 
-        # Self-exclusion check: if target flight is in history_df and departed early inside its own window, exclude it
-        if has_target_obs:
-            in_history = np.asarray(match_idx.isin(pool.index), dtype=bool)
-            target_actuals = df.loc[match_idx, OBSERVED].values
-            target_lates = df.loc[match_idx, "LATE"].values
-            is_self = in_history & (target_actuals >= window_starts) & (target_actuals <= window_ends)
-            counts = counts - is_self.astype(int)
-            late_sums = late_sums - (is_self & (target_lates == 1)).astype(int)
+        # Subtract the history copy by flight identity, using its event/label.
+        # Target outcomes are never needed to compute the target's own features.
+        own = pool.reindex(target_ids[pos])
+        own_actuals = own[OBSERVED].values
+        is_self = (own["Origin"].eq(origin).to_numpy()
+                   & (own_actuals >= window_starts) & (own_actuals <= window_ends))
+        counts = counts - is_self.astype(int)
+        late_sums = late_sums - (is_self & own["LATE"].eq(1).to_numpy()).astype(int)
 
         rates = np.full(len(counts), np.nan, dtype="float32")
         valid_counts_mask = counts > 0
