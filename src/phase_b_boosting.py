@@ -45,6 +45,15 @@ GRIDS = {
     "catboost": [{"depth": d, "learning_rate": r} for d, r in [(4, 0.1), (6, 0.03)]],
 }
 
+ROUND_SELECTION_POLICY = {
+    "candidate_rounds": [10, 30, 60],
+    "trailing_days": 14,
+    "gap_days": 1,
+    "metric": "average_precision",
+    "stop_at_first_non_improvement": True,
+    "refit_on_all_eligible_training_rows": True,
+}
+
 
 def pipeline(name, schema, seed, params, native, rounds):
     base = make_booster(name, schema, seed)
@@ -64,7 +73,7 @@ def tune_run(X, meta, train, valid, seed, make):
     return model, rounds, sampled
 
 
-def fit_with_stopping(X, meta, rows, make):
+def fit_with_stopping(X, meta, rows, make, *, return_selection=False):
     times = meta[TIME].iloc[rows]
     boundary = times.max().floor("D") - pd.Timedelta(days=13)
     inner = rows[((times < boundary - GAP) & (meta[OBSERVED].iloc[rows] < boundary - GAP)).to_numpy()]
@@ -73,14 +82,23 @@ def fit_with_stopping(X, meta, rows, make):
     if min(y.iloc[a].nunique() for a in (inner, stop)) < 2:
         raise ValueError("Inner training and trailing validation each require both classes")
     best, chosen = -1, None
-    for rounds in (10, 30, 60):
+    trials = []
+    for rounds in ROUND_SELECTION_POLICY["candidate_rounds"]:
         candidate = make(rounds).fit(X.iloc[inner], y.iloc[inner])
         score = average_precision_score(y.iloc[stop], candidate.predict_proba(X.iloc[stop])[:, 1])
+        trials.append(dict(rounds=rounds, average_precision=float(score)))
         del candidate
         if score <= best:
             break
         best, chosen = score, rounds
     model = make(chosen).fit(X.iloc[rows], y.iloc[rows])
+    if return_selection:
+        return model, chosen, dict(
+            policy=ROUND_SELECTION_POLICY, boundary_utc=str(boundary),
+            inner_training_rows=len(inner), trailing_validation_rows=len(stop),
+            inner_training_ids_sha256=id_digest(meta.index[inner]),
+            trailing_validation_ids_sha256=id_digest(meta.index[stop]),
+            selected_rounds=chosen, trials=trials)
     return model, chosen
 
 

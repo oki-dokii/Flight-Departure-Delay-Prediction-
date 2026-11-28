@@ -44,6 +44,12 @@ def rebuild(folder, config, holdout_manifest, output):
     if (record["mode"] != "final" or record["revision"] != settings["frozen_revision"]
             or record["configuration_sha256"] != hashlib.sha256(config.read_bytes()).hexdigest()):
         raise ValueError("Final run identity differs from frozen configuration")
+    if "final_training_rows" in settings and (
+            record["training_rows"] != settings["final_training_rows"]
+            or record["training_ids_sha256"] != settings["final_training_ids_sha256"]):
+        raise ValueError("Final training membership differs from frozen configuration")
+    if record.get("holdout_manifest_sha256") != file_digest(holdout_manifest):
+        raise ValueError("Holdout manifest differs from the final execution receipt")
     holdout = read_manifest(holdout_manifest)
     meta = _read_parquet(holdout.development, ["flight_id", *METADATA]).set_index("flight_id", verify_integrity=True)
     if (meta.index.hasnans or meta[OBSERVED].isna().any()
@@ -57,7 +63,14 @@ def rebuild(folder, config, holdout_manifest, output):
         raise ValueError("Missing or unexpected prediction files")
     results = []
     for model, cp in pairs:
-        frame = pd.read_parquet(folder / f"{model}_{cp}.parquet").sort_index()
+        path = folder / f"{model}_{cp}.parquet"
+        receipt_path = folder / "fit_receipts" / f"{model}_{cp}.json"
+        if receipt_path.exists():
+            receipt = json.loads(receipt_path.read_text())
+            if (receipt["status"] != "predictions_saved" or receipt["prediction_sha256"] != file_digest(path)
+                    or receipt["training_ids_sha256"] != record["training_ids_sha256"]):
+                raise ValueError("Per-fit prediction receipt differs from saved final output")
+        frame = pd.read_parquet(path).sort_index()
         if frame.index.name != "flight_id" or not frame.index.is_unique or not frame.index.equals(expected.index):
             raise ValueError(f"Eligible flight IDs or N differ for {model} at {cp}")
         np.testing.assert_array_equal(frame.LATE, expected)
