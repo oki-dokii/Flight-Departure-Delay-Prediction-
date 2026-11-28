@@ -12,7 +12,7 @@ import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from src.evaluate import fit_indices, positive_scores, revision
-from src.history import ROOT, builder_identity, file_sha256
+from src.history import file_sha256, verify_holdout_history
 from src.models_boosting import MODELS, make_booster
 from src.models_classical import FeatureSchema, classical_factories, classical_from_recipe, phase_b_roster
 from src.phase_b_boosting import fit_with_stopping, pipeline
@@ -21,26 +21,6 @@ from src.run_classical import METADATA, _read_parquet, checkpoint_features, pair
 from src.splits import DEVELOPMENT_END, OBSERVED, TEST_END, TEST_START, TIME, VALIDATION_WINDOWS, get_folds
 
 FINAL = Path("data/processed/final_once")
-
-
-def verify_holdout_history(manifest):
-    """Fail closed on legacy/mismatched final features, without reading records."""
-    document = json.loads(manifest.read_text())
-    provenance = document.get("history_provenance", {})
-    context = provenance.get("history_context")
-    if not context:
-        raise ValueError("Final features require frozen history context provenance")
-    identity = builder_identity()
-    if provenance.get("builder") != identity or context.get("builder") != identity:
-        raise ValueError("Final history preparation/builder differs from execution revision")
-    for path, expected in provenance["source_sha256"].items():
-        if file_sha256(ROOT / path) != expected:
-            raise ValueError("Final history source hash mismatch")
-    context_path = ROOT / context["path"]
-    if (file_sha256(context_path) != context["artifact_sha256"]
-            or file_sha256(context_path.with_suffix(".json")) != context["provenance_sha256"]):
-        raise ValueError("Final history context hash mismatch")
-    return provenance
 
 
 def configured_booster(name, schema, seed, params, rounds=None):

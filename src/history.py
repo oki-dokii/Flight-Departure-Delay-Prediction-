@@ -1,13 +1,13 @@
 """Identity and provenance contracts for prediction-time operational history."""
 
 import hashlib
+import json
 import subprocess
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-G1_HISTORY_COLUMNS = ["scheduled_departure_utc", "actual_departure_utc", "Origin", "LATE"]
 
 
 def file_sha256(path):
@@ -26,6 +26,29 @@ def builder_identity():
             "src/prepare.py", "src/splits.py", "src/history.py",
             "src/features.py", "src/build_phase_b_features.py",
         )}}
+
+
+def verify_holdout_history(manifest, *, root=ROOT):
+    """Check final input provenance/hashes without parsing any flight records."""
+    document = json.loads(manifest.read_text())
+    provenance = document.get("history_provenance", {})
+    context = provenance.get("history_context")
+    if not context:
+        raise ValueError("Final features require frozen history context provenance")
+    identity = builder_identity()
+    if provenance.get("builder") != identity or context.get("builder") != identity:
+        raise ValueError("Final history preparation/builder differs from execution revision")
+    for path, expected in provenance["source_sha256"].items():
+        if file_sha256(root / path) != expected:
+            raise ValueError("Final history source hash mismatch")
+    context_path = root / context["path"]
+    if (file_sha256(context_path) != context["artifact_sha256"]
+            or file_sha256(context_path.with_suffix(".json")) != context["provenance_sha256"]):
+        raise ValueError("Final history context hash mismatch")
+    for checkpoint in document["checkpoints"]:
+        if file_sha256(root / checkpoint["path"]) != checkpoint["sha256"]:
+            raise ValueError("Final checkpoint feature hash mismatch")
+    return provenance
 
 
 def flight_ids(frame, *, unique=True, strict=False):
@@ -61,7 +84,7 @@ def combine_history(*frames, strict=True):
             raise ValueError("History sources must have the same projected columns")
         values.index = ids.rename("flight_id")
         normalized.append(values)
-    pool = pd.concat(normalized)
+    pool = normalized[0] if len(normalized) == 1 else pd.concat(normalized)
     repeated = pool.index.duplicated(keep=False)
     if repeated.any():
         copies = pool.loc[repeated].reset_index().drop_duplicates()

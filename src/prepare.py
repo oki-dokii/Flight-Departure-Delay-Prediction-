@@ -174,7 +174,9 @@ def prepare(raw, output, *, holdout=False):
             cleaned, counts = clean_month(frame, zones, start=DEVELOPMENT_END if holdout else START,
                                           end=TEST_END if holdout else DEVELOPMENT_END)
             if holdout:
-                for dest, group in cleaned.groupby("Dest"):
+                # Preserve the existing arrival audit for targets only. G1 gap
+                # context depends solely on the common departure cleaner.
+                for dest, group in cleaned.loc[cleaned[TIME] >= TEST_START].groupby("Dest"):
                     airport = airports.loc[dest]
                     tz = ZoneInfo(finder.timezone_at(lng=airport.longitude_deg, lat=airport.latitude_deg))
                     for name, clock in [("scheduled_arrival_utc", "CRSArrTime"), ("actual_arrival_utc", "ArrTime")]:
@@ -183,7 +185,7 @@ def prepare(raw, output, *, holdout=False):
                         bad = local.notna() & expected.notna() & (local.dt.hour * 60 + local.dt.minute != expected)
                         cleaned.loc[group.index[bad], name] = pd.NaT
             del frame
-            cleaned.insert(0, "flight_id", prefix + cleaned.index.astype(str))
+            cleaned.insert(0, "flight_id", pd.array(prefix + cleaned.index.astype(str), dtype="string"))
             flight_ids(cleaned, strict=True)
             cleaned.sort_values(TIME, kind="stable", inplace=True)
             partitions = {"development": cleaned}
@@ -226,6 +228,7 @@ def prepare(raw, output, *, holdout=False):
                 "observed_bounds": {name: [str(v) if v is not None else None for v in bounds]
                                     for name, bounds in context_bounds.items()},
                 "cleaning_policy": HISTORY_POLICY, "cleaning_counts": report,
+                "flight_id_policy": "2025-MM-<zero-based original CSV row>; bound to archive SHA-256",
                 "source_sha256": sources, "builder": builder_identity(),
                 "dependencies": {name: version(name) for name in ("tzdata", "timezonefinder", "pandas")},
             }

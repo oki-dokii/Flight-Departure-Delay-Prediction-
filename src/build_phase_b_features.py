@@ -12,7 +12,6 @@ preparation. History-only rows never become feature targets.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import time
 from pathlib import Path
@@ -87,7 +86,12 @@ def build_phase_b_groups(
         raise ValueError("Frozen holdout features require an explicit history context artifact")
     if history_context_parquet is not None and holdout_parquet is None:
         raise ValueError("History context is only supplied during frozen final preparation")
+    dev_parquet = dev_parquet.resolve()
+    holdout_parquet = holdout_parquet.resolve() if holdout_parquet is not None else None
+    history_context_parquet = history_context_parquet.resolve() if history_context_parquet is not None else None
+    root = ROOT.resolve()
     t0 = time.time()
+    identity = builder_identity()
     need_tail = "G3" in groups
     need_weather = any(g in ("G2", "G3") for g in groups)
 
@@ -108,12 +112,13 @@ def build_phase_b_groups(
         if not utc_column(target_df, TIME).between(TEST_START, TEST_END, inclusive="left").all():
             raise ValueError("Holdout targets outside frozen window")
         # Keep the exploratory G3 chain unchanged; gap context feeds G1 only.
-        history_df = combine_history(dev_df, target_df)
+        history_df = combine_history(dev_df, target_df) if need_tail else None
         context_provenance = json.loads(history_context_parquet.with_suffix(".json").read_text())
         if (context_provenance["artifact_sha256"] != file_sha256(history_context_parquet)
                 or context_provenance["scheduled_start_inclusive"] != str(DEVELOPMENT_END)
                 or context_provenance["scheduled_end_exclusive"] != str(TEST_START)
-                or context_provenance["cleaning_policy"] != HISTORY_POLICY):
+                or context_provenance["cleaning_policy"] != HISTORY_POLICY
+                or context_provenance.get("builder") != identity):
             raise ValueError("History context provenance differs from frozen preparation contract")
         context_df = pq.read_table(history_context_parquet, columns=BASE_COLUMNS).to_pandas(ignore_metadata=True)
         flight_ids(context_df, strict=True)
@@ -125,27 +130,29 @@ def build_phase_b_groups(
         g1_columns = [c for c in BASE_COLUMNS if c != FLIGHT_ID]
         congestion_history = combine_history(
             context_df, dev_df[g1_columns], target_df[g1_columns])
+        if not need_tail:
+            history_df = congestion_history
         out_base = OUT_DIR / "holdout"
         manifest_prefix = "holdout_manifest"
-        source_meta_rel = str(holdout_parquet.relative_to(ROOT))
-        print(f"Holdout mode: {len(target_df):,} target rows, {len(history_df):,} total history rows.")
+        source_meta_rel = str(holdout_parquet.relative_to(root))
+        print(f"Holdout mode: {len(target_df):,} target rows, {len(congestion_history):,} G1 history rows.")
     else:
         target_df = dev_df
         history_df = dev_df
         congestion_history = dev_df
         out_base = OUT_DIR
         manifest_prefix = "manifest"
-        source_meta_rel = str(dev_parquet.relative_to(ROOT))
+        source_meta_rel = str(dev_parquet.relative_to(root))
 
-    provenance = {"builder": builder_identity(), "history_rows": len(congestion_history),
-                  "source_sha256": {str(dev_parquet.relative_to(ROOT)): file_sha256(dev_parquet)}}
+    provenance = {"builder": identity, "history_rows": len(congestion_history),
+                  "source_sha256": {str(dev_parquet.relative_to(root)): file_sha256(dev_parquet)}}
     if holdout_parquet is not None:
         provenance["source_sha256"].update({
-            str(holdout_parquet.relative_to(ROOT)): file_sha256(holdout_parquet),
-            str(history_context_parquet.relative_to(ROOT)): file_sha256(history_context_parquet),
+            str(holdout_parquet.relative_to(root)): file_sha256(holdout_parquet),
+            str(history_context_parquet.relative_to(root)): file_sha256(history_context_parquet),
         })
         provenance["history_context"] = {
-            "path": str(history_context_parquet.relative_to(ROOT)),
+            "path": str(history_context_parquet.relative_to(root)),
             "provenance_sha256": file_sha256(history_context_parquet.with_suffix(".json")),
             **context_provenance,
         }
@@ -182,7 +189,7 @@ def build_phase_b_groups(
 
             out_path = out_base / f"features_{group}_{minutes}m.parquet"
             _write_checkpoint_parquet(X_out, out_path, minutes, RELEASE, REVISION)
-            digest = hashlib.sha256(out_path.read_bytes()).hexdigest()
+            digest = file_sha256(out_path)
             rel_out = str(out_path.relative_to(ROOT))
             sha_entries.append(f"{digest}  {rel_out}")
             print(f"  Saved {rel_out} ({len(X_out):,} rows, {X_out.shape[1]} cols) in {time.time() - cp_start:.2f}s.")
@@ -191,6 +198,7 @@ def build_phase_b_groups(
                 "offset_minutes": minutes,
                 "path": rel_out,
                 "source_release": RELEASE,
+                "sha256": digest,
             })
 
         manifest_doc = {

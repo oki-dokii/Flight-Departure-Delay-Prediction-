@@ -4,7 +4,9 @@ P1 owns the final G1 evaluation. G0 is the schedule baseline. G2 and G3 remain e
 
 ## Revision and boundary decisions
 
-A separate clone returned exit code 0 and **no output** for `git diff --stat 4780bd7 6c2dfb2 -- src tests`. The unrestricted diff contains only `reports/p1_phase_b.md` and `reports/full_development_eda/cutoff_verification.json`. Use **4780bd7c656e486e4710066c89c7601de3d15b7b** as the candidate execution revision because it also identifies the G1 fits. The scorer checks the literal HEAD. Run from a clean detached checkout of that SHA, with the frozen configuration supplied as an external input. Commit the configuration, its hash and the separate audit-tool revision to the reporting branch. Repeat the source/tests comparison if the run revision moves.
+A separate clone returned exit code 0 and **no output** for `git diff --stat 4780bd7 6c2dfb2 -- src tests`. The unrestricted diff contains only `reports/p1_phase_b.md` and `reports/full_development_eda/cutoff_verification.json`. **4780bd7c656e486e4710066c89c7601de3d15b7b** was the historical candidate execution revision because it also identifies the G1 fits; the correction below requires a new candidate. The scorer checks the literal HEAD. Run from a clean detached checkout of the newly frozen SHA, with the frozen configuration supplied as an external input. Commit the configuration, its hash and the separate audit-tool revision to the reporting branch. Repeat the source/tests comparison when the run revision moves.
+
+**Gap-history correction supersedes that historical execution candidate.** The final execution SHA must include the context preparation, identity validation and G1 builder correction in `src/prepare.py`, `src/history.py`, `src/features.py`, `src/build_phase_b_features.py` and the provenance guard in `src/final_run.py`. Record and review the source/tests difference from the trained revision, rerun development-only regression/rehearsal gates as applicable, then freeze the new clean execution SHA in `frozen_revision`. Do not use the old SHA to build holdout features. The G1 predictor schema and `phase-b-v1` feature specification stay unchanged; implementation/source hashes identify this correction separately. Existing valid development feature values and all split windows, target labels and eligible IDs remain unchanged. Preserve the approved development artifacts and their frozen hashes; gap context does not require enlarging or resampling the development cohort.
 
 **P1 accepted the existing October boundary on November 26.** The release and `src/splits.py` implement [2025-01-01, 2025-10-31) UTC. The latest scheduled timestamp in the development release is October 30 at 23:59 UTC. Final training additionally requires an observed departure before October 31 at 00:00 UTC and after the one-hour checkpoint. This preserves the documented 48-hour gap before November 2. Including the entire UTC day of October 31 requires a different development release, a revised gap, rebuilt features and repeated scoring/rehearsal. Extending a date in the final scorer alone cannot recover those rows. The boundary decision is recorded in the test run log. Team approval of the final model freeze is still pending.
 
@@ -37,7 +39,7 @@ The local queue under `data/processed/p4/local_full/` adopted the existing G1 wo
 ## One final evaluation
 
 1. Verify the written sign-off. Record SHA-256 digests of the configuration, code revision, both manifests, development/holdout files and feature matrices. Verify the scoring checkout's HEAD and clean source tree. The scoring directory must be new.
-2. At the authorized run, prepare the reserved archives with the frozen cleaner and feature builder. Use the same G1 schema, historical event availability, checkpoint offsets and units as in development. The locked test window is [2025-11-02, 2026-01-02) UTC. Apply the common eligibility filter once for both horizons. Record the resulting flight count at scoring.
+2. At the authorized run, prepare the reserved archives with the frozen cleaner and feature builder using the context procedure below. Use the same G1 schema, historical event availability, checkpoint offsets and units as in development. The locked test window is [2025-11-02, 2026-01-02) UTC. Apply the common eligibility filter once for both horizons. Record the resulting flight count at scoring.
 3. Invoke `python -m src.final_run --manifest "$M" --config "$CONFIG" --holdout-manifest "$HOLDOUT"` in the pinned checkout. Preserve stdout/stderr and exit status. The program reserves `data/processed/final_once` exclusively and writes one prediction Parquet per combination. It writes `scores.csv` and `run.json` at the end. A missing summary cannot establish that test predictions were never produced.
 4. After all files exist, use the checked audit tool from the reporting checkout with the same verified files. The audits expect manifest paths to resolve to the same data from that repository root. Supply a fresh destination for rebuilt scores. Recompute test metrics before publishing the final table.
 
@@ -50,6 +52,27 @@ python -m tools.freeze_audit validation --manifest "$M" --classical "$B/G1" \
 ```
 
 The rebuild checks the final run identity, all 20 output names, unique flight IDs, exact membership and N against the independently filtered holdout, aligned ground-truth labels and valid probabilities. It recomputes average precision and ROC-AUC and compares existing scores at absolute tolerance 1e-12. Report validation mean and population standard deviation separately from test scores, test start and N.
+
+### Frozen history-context preparation
+
+Run these commands only after final-data access is authorized, from the new frozen execution checkout. They are documented here for future execution; implementation verification uses synthetic archives and development evidence only.
+
+```sh
+python -m src.prepare --holdout --raw data/raw --output data/processed/final_inputs
+python -m src.build_phase_b_features --groups G1 \
+  --dev-parquet data/processed/flights_development_phase_b.parquet \
+  --holdout-parquet data/processed/final_inputs/flights_holdout.parquet \
+  --history-context-parquet data/processed/final_inputs/flights_history_context.parquet
+HOLDOUT=data/manifests/holdout_manifest_G1.json
+```
+
+Preparation reads October, November and December local-date archives, applies the common departure cleaner once, then partitions by reconstructed **scheduled UTC**, not archive month. The development targets remain [January 1, October 31); the context artifact contains [October 31, November 2); holdout targets remain [November 2, January 2). This recovers October schedules spilling into the UTC gap and November local schedules that map to October UTC. It preserves the original flight-ID assignment and does not modify the development release. Holdout arrival checks still apply to holdout targets; gap context serves only the primary congestion path.
+
+Keep `flights_history_context.parquet`, its `flights_history_context.json` sidecar, `flights_holdout.parquet` and `holdout_cleaning_counts.json`. The sidecar records context bounds, retained scheduled/actual timestamp bounds, row count, cleaning policy and counts, original-row ID policy, airport/archive SHA-256 hashes, timezone package versions, Git revision and feature-builder source hashes. Feature manifests embed that context provenance plus the development/holdout/context artifact hashes and checkpoint output hashes. The builder refuses a missing context artifact or inconsistent provenance. An explicitly empty context artifact is valid for synthetic fixtures; there is no silent fallback to development-plus-holdout history.
+
+History assembly coalesces identical flight copies and rejects conflicts. Actual departure events and their historical labels are available only in [T - 3h, T], with both endpoints included and target self-exclusion by flight ID. Rows scheduled in the gap are history-only, including when their actual departures occur later; the event cutoff still controls observability. Neither artifact creation nor feature creation fits preprocessing or models, and the context is never a scoring metadata source. Keep the full development operational history even if the approved fitting manifest is a subset. G3's exploratory aircraft chain is unchanged.
+
+Build context and holdout features at the same frozen execution revision. `final_run` rejects missing legacy context provenance, changed input artifacts/sidecars, or a preparation/builder identity differing from execution. It records the holdout manifest digest and history provenance in `run.json`. Retain all source hashes with the freeze receipt. Do not generate actual context, open reserved records or invoke the final scorer during implementation of this correction.
 
 ## Crash recovery
 
