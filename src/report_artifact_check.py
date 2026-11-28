@@ -15,6 +15,40 @@ ROOT = Path(__file__).resolve().parents[1]
 LABELS = {'Pilot', 'Full-development validation', 'Held-out test'}
 
 
+def check_fixed_200k_table(text, root=ROOT):
+    """Check the generated primary table against its independently verified CSV."""
+    source = root / 'results/g1_200k/final_preparation/validation/results_summary.csv'
+    if not source.exists():
+        return False
+    with source.open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    labels = {'adaboost': 'AdaBoost', 'catboost': 'CatBoost', 'decision_tree': 'Decision Tree',
+              'gradient_boosting': 'Gradient Boosting', 'lightgbm': 'LightGBM', 'majority': 'Majority',
+              'pca_rf': 'PCA + Random Forest', 'pca_rf_control': 'Matched no-PCA forest',
+              'random_forest': 'Random Forest', 'xgboost': 'XGBoost'}
+    keyed = {(r['model'], int(r['checkpoint_minutes'])): r for r in rows}
+    if len(rows) != 20 or set(keyed) != {(m, cp) for m in labels for cp in (360, 60)}:
+        return False
+    region = normalize(text)
+    start, end = 'G1 development validation on 200,000 flights', 'Full-development benchmark progress'
+    if start not in region or end not in region.split(start, 1)[1]:
+        return False
+    region = region.split(start, 1)[1].split(end, 1)[0]
+    for model, label in labels.items():
+        cells = []
+        for cp in (360, 60):
+            row = keyed[model, cp]
+            for metric in ('roc_auc', 'pr_auc'):
+                mean, spread = float(row[metric + '_mean']), float(row[metric + '_std'])
+                if not (0 <= mean <= 1 and 0 <= spread <= 1):
+                    return False
+                cells.append(f'{mean:.3f} ± {spread:.3f}')
+        expected = label + ' ' + ' '.join(cells)
+        if normalize(expected) not in region:
+            return False
+    return True
+
+
 def artifact_path(root, relative):
     path = (root / relative).resolve()
     allowed = [root / 'reports/tables', root / 'reports/p5_phase_b_pilot']
@@ -56,6 +90,7 @@ def expected_value(spec, root):
 
 def normalize(text):
     text = re.sub(r'(?<=[a-z])-\n(?=[a-z])', '', text)
+    text = re.sub(r'\s*±\s*', ' ± ', text)
     return re.sub(r'\s+', ' ', text.replace('\u2212', '-').replace('\u2013', '-').replace('\u00ad', ''))
 
 
@@ -148,6 +183,7 @@ def main(argv=None):
     tex = (ROOT / 'reports/report.tex').read_text()
     blank = check_blank_cells(tex, text)
     selected_blank = check_selected_placeholders(tex, text)
+    primary_table = check_fixed_200k_table(text)
     labels = all(label in normalize(text) for label in LABELS)
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / 'report_text.txt').write_text(text)
@@ -156,10 +192,15 @@ def main(argv=None):
         writer.writeheader()
         writer.writerows(results)
     paths = sorted({s['csv'] for c in config['claims'] for s in c['values']})
-    summary = dict(passed=not failures and blank and selected_blank and labels, registered_claims=len(config['claims']),
+    summary = dict(passed=not failures and blank and selected_blank and labels and primary_table, registered_claims=len(config['claims']),
                    checked_values=len(results), numeric_failures=len(failures), held_out_cells_blank=blank,
                    selected_calibration_cells_blank=selected_blank,
                    evidence_labels_present=labels, scope=config['scope'],
+                   fixed_200k_validation_table=primary_table, fixed_200k_validation_values_checked=80 if primary_table else 0,
+                   fixed_200k_validation_csv_sha256=hashlib.sha256((
+                       ROOT / 'results/g1_200k/final_preparation/validation/results_summary.csv').read_bytes()).hexdigest(),
+                   checker_source_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                   report_source_sha256=hashlib.sha256((ROOT / 'reports/report.tex').read_bytes()).hexdigest(),
                    pdf_sha256=hashlib.sha256(args.pdf.read_bytes()).hexdigest(),
                    manifest_sha256=hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
                    csv_sha256={p: hashlib.sha256(artifact_path(ROOT, p).read_bytes()).hexdigest() for p in paths})

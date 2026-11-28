@@ -1,0 +1,14 @@
+{
+  "benchmark_revision": "c54898849d3e5fc089be843a16095ba7c9f9b8e4",
+  "execution_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "unchanged_training_model_split_modules": {
+    "src/models_classical.py": "ab32f5270e7fac5786dca86b7ee0ac9c1e5534745cb89896a6a447fbf07c4874",
+    "src/models_boosting.py": "c564af674f64879b39b85dc81f26b2ecdd0b72d1845acc836713f1d7b9a8542f",
+    "src/phase_b_classical.py": "79aacb424aa17197818f7c7270cb7051f80b5aed6c00b8010a5a24cc47978b0f",
+    "src/run_classical.py": "f6722b8e42f6f140c5e18ad53f17c924756678af0b5d19f62063601cb5383617",
+    "src/evaluate.py": "68dbbb32836367739bf3edd8e068b21ef15441918521ff258210ab2fda4262a6",
+    "src/splits.py": "741b7df2322550bbe39d6d74e1adce4d5b6c0cb851c186ec45c6652975996f1c",
+    "src/alert_metrics.py": "2926b1767240dafc0ae50b7486b1afa20896f07486fce8a0b25651c1e46fd550"
+  },
+  "reviewed_changes": "Gap-history construction, final cohort/provenance guards, durable receipts, and opt-in round-selection evidence. The selection grid, stopping rule, final full-row refit and selected model hyperparameters are preserved. October replay verified all 20 outputs."
+}

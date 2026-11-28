@@ -4,7 +4,7 @@
 \usepackage{booktabs,amsmath}
 \usepackage[hypertexnames=false]{hyperref}
 \usepackage{float}
-\graphicspath{{reports/figures/}{figures/}{p5_phase_b_pilot/}{reports/p5_phase_b_pilot/}{p4_phase_b_pilot/G1/}{reports/p4_phase_b_pilot/G1/}}
+\graphicspath{{reports/}{reports/figures/}{figures/}{p5_phase_b_pilot/}{reports/p5_phase_b_pilot/}{p4_phase_b_pilot/G1/}{reports/p4_phase_b_pilot/G1/}}
 \newcommand{\pFourFullGroup}[2]{%
   \IfFileExists{#1/#2/classical_results.tex}{%
     \input{#1/#2/classical_results.tex}%
@@ -279,22 +279,12 @@ We sampled eligible targets without replacement, proportionally by UTC month, fr
 
 The validation months contain 21,430, 20,762, 19,478 and 20,353 targets, respectively. During tuning, seeds vary training draws and may vary the estimator. Selected full-fold refits use the same eligible training targets for each seed within a fold. The reported spread measures variation conditional on one cohort draw. For selected LightGBM, the three seeds gave identical AP to reported precision within each month. Its AP spread therefore reflects differences between months. Sensitivity to drawing a different cohort remains unmeasured.
 
-The subset ran at \texttt{c548988} and the full-scale queue at \texttt{4780bd7}. The model, split and feature code and G1 predictor manifests match between those revisions. The training populations differ, and each experiment selects its own fitted settings. Subject to acceptance of the sampling design, the final policy is to refit on the eligible members of the fixed 200,000-flight cohort, construct congestion from full available history at each checkpoint, and score the entire eligible November--December holdout once after freeze. Test access remains pending.
-\begin{center}\small
-\begin{tabular}{lrrrr}\toprule
- & \multicolumn{2}{c}{6 hours} & \multicolumn{2}{c}{1 hour} \\
-Model & ROC-AUC & AP & ROC-AUC & AP \\\midrule
-AdaBoost & 0.667 $\pm$ 0.014 & 0.339 $\pm$ 0.067 & 0.684 $\pm$ 0.013 & 0.377 $\pm$ 0.068 \\
-CatBoost & 0.684 $\pm$ 0.015 & 0.367 $\pm$ 0.070 & 0.697 $\pm$ 0.013 & 0.401 $\pm$ 0.070 \\
-Decision Tree & 0.673 $\pm$ 0.016 & 0.348 $\pm$ 0.071 & 0.687 $\pm$ 0.014 & 0.388 $\pm$ 0.074 \\
-Gradient Boosting & 0.678 $\pm$ 0.016 & 0.354 $\pm$ 0.070 & 0.690 $\pm$ 0.014 & 0.392 $\pm$ 0.071 \\
-LightGBM & 0.696 $\pm$ 0.014 & 0.378 $\pm$ 0.074 & 0.708 $\pm$ 0.014 & 0.416 $\pm$ 0.074 \\
-Majority & 0.500 $\pm$ 0.000 & 0.217 $\pm$ 0.045 & 0.500 $\pm$ 0.000 & 0.217 $\pm$ 0.045 \\
-PCA + Random Forest & 0.686 $\pm$ 0.014 & 0.364 $\pm$ 0.075 & 0.703 $\pm$ 0.013 & 0.407 $\pm$ 0.076 \\
-Matched no-PCA forest & 0.695 $\pm$ 0.014 & 0.377 $\pm$ 0.073 & 0.706 $\pm$ 0.014 & 0.412 $\pm$ 0.075 \\
-Random Forest & 0.695 $\pm$ 0.014 & 0.377 $\pm$ 0.073 & 0.706 $\pm$ 0.014 & 0.412 $\pm$ 0.075 \\
-XGBoost & 0.687 $\pm$ 0.015 & 0.369 $\pm$ 0.073 & 0.700 $\pm$ 0.014 & 0.405 $\pm$ 0.073 \\
-\bottomrule\end{tabular}\end{center}
+The subset ran at \texttt{c548988} and the full-scale queue at \texttt{4780bd7}. Those revisions share model, split and feature code, but use different training populations and select settings independently. The primary final policy now fixes the existing 200,000-flight cohort. Its final refit contains 199,983 members: 17 observed departures miss the original October 31 label cutoff. The candidate execution revision \texttt{a165c27} preserves the selected recipes, matched PCA forest control and seed 42, and records training-only boosting-round selection. The test interval remains [2025-11-02, 2026-01-02) UTC; its eligible count and scores remain unknown until authorized execution.
+
+The 48-hour gap excludes training and evaluation targets while allowing observable departures as historical events. Final preparation reconstructs UTC timestamps with the common cleaner and supplies a separate gap-context artifact. G1 counts same-origin actual departures in the closed interval $[T-3\mathrm{h},T]$, including both boundaries, excluding the target by flight ID, and using a historical label only after departure. Gap rows never enter model fitting or metrics. All 240 saved primary validation exports have been independently checked against cohort identities, labels, recipes and reproduced scores. Team final-model freeze approval and authorization to open the reserved holdout remain outstanding; no held-out evaluation is reported here.
+
+Development-only rehearsal reproduced all 20 October seed-42 exports, with exact target IDs and labels and maximum probability difference $1.11\times10^{-16}$. Capacity rehearsal fitted all 20 configurations on the intended 199,983 rows, scored 39,831 development targets, and recorded process peak memory of about 660 MiB on the eight-core, 8 GiB Mac. All ten boosting checkpoint fits selected 60 rounds using only the predeclared trailing-development procedure. Recomputing all 12 G1 predictors for the fixed cohort at both horizons from 5,749,041 development history rows found zero mismatched targets. All 88 regression tests passed. These are preparation checks, not held-out scores.
+\input{results/g1_200k/final_preparation/validation_table.tex}
 \subsection{Full-development benchmark progress}
 
 The completed G0 rows report schedule-only full-fold refits. G0 has identical

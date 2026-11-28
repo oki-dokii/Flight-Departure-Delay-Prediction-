@@ -1,0 +1,16 @@
+{
+  "checkouts": [
+    {
+      "checkout": "/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-",
+      "final_files": [],
+      "final_once_exists": false
+    },
+    {
+      "checkout": "/Users/dayalgupta/Desktop/flight-backup-200k",
+      "final_files": [],
+      "final_once_exists": false
+    }
+  ],
+  "scanned_utc": "2026-11-28T22:37:29.891663+00:00",
+  "test_records_opened": false
+}

@@ -1,0 +1,22 @@
+{
+  "checkpoints": [
+    {
+      "checkpoint_minutes": 360,
+      "history_rows": 5749041,
+      "mismatched_targets": 0,
+      "predictors": 12,
+      "targets": 200000
+    },
+    {
+      "checkpoint_minutes": 60,
+      "history_rows": 5749041,
+      "mismatched_targets": 0,
+      "predictors": 12,
+      "targets": 200000
+    }
+  ],
+  "history_sha256": "3d406cd1331509abcec7bfa35c5ff142b3fe3075d30c3833709b5fec826622ba",
+  "replay_source_sha256": "9a43b02f86fdeef9727ec24f005a3ce572dba6aaa79d781f31ddd3faa8b8c26f",
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "test_accessed": false
+}

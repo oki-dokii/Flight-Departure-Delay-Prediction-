@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from src.report_artifact_check import check_claims, expected_value, artifact_path, check_blank_cells, check_selected_placeholders
+from src.report_artifact_check import check_claims, expected_value, artifact_path, check_blank_cells, check_selected_placeholders, check_fixed_200k_table
 
 
 class ReportArtifactTests(unittest.TestCase):
@@ -26,6 +26,26 @@ class ReportArtifactTests(unittest.TestCase):
         self.assertEqual(expected_value(self.spec, self.root), '0.1235')
         result = check_claims('Model A\n0.1235', [self.claim], self.root)
         self.assertEqual(result[0]['status'], 'pass')
+
+    def test_primary_200k_table_is_checked_against_verified_summary(self):
+        labels = {'adaboost': 'AdaBoost', 'catboost': 'CatBoost', 'decision_tree': 'Decision Tree',
+                  'gradient_boosting': 'Gradient Boosting', 'lightgbm': 'LightGBM', 'majority': 'Majority',
+                  'pca_rf': 'PCA + Random Forest', 'pca_rf_control': 'Matched no-PCA forest',
+                  'random_forest': 'Random Forest', 'xgboost': 'XGBoost'}
+        path = self.root / 'results/g1_200k/final_preparation/validation/results_summary.csv'
+        path.parent.mkdir(parents=True)
+        with path.open('w', newline='') as stream:
+            writer = csv.writer(stream)
+            writer.writerow(['model', 'checkpoint_minutes', 'roc_auc_mean', 'roc_auc_std', 'pr_auc_mean', 'pr_auc_std'])
+            for model in labels:
+                for cp in (360, 60):
+                    writer.writerow([model, cp, .7, .01, .4, .02])
+        text = 'G1 development validation on 200,000 flights ' + ' '.join(
+            name + ' 0.700 ± 0.010 0.400 ± 0.020 0.700 ± 0.010 0.400 ± 0.020'
+            for name in labels.values()) + ' Full-development benchmark progress'
+        self.assertTrue(check_fixed_200k_table(text, self.root))
+        self.assertTrue(check_fixed_200k_table(text.replace(' ± ', '±'), self.root))
+        self.assertFalse(check_fixed_200k_table(text.replace('0.400', '0.900', 1), self.root))
 
     def test_detect_changed_number_and_missing_claim(self):
         self.assertEqual(check_claims('Model A 0.9876', [self.claim], self.root)[0]['status'], 'mismatch')

@@ -1,0 +1,1217 @@
+diff --git a/src/build_phase_b_features.py b/src/build_phase_b_features.py
+index 1e34a5d..231a98a 100644
+--- a/src/build_phase_b_features.py
++++ b/src/build_phase_b_features.py
+@@ -8,2 +8,2 @@ and P1's final_run.py.
+-Also supports --holdout mode for frozen Nov-Dec 2025 scoring using development
+-history and Jan-Dec 2025 ASOS weather observations.
++Frozen --holdout-parquet builds require --history-context-parquet from final
++preparation. History-only rows never become feature targets.
+@@ -15 +14,0 @@ import argparse
+-import hashlib
+@@ -26 +25,3 @@ from src.features import GROUP_PREDICTORS, build_features
+-from src.splits import OBSERVED, TIME
++from src.history import builder_identity, combine_history, file_sha256, flight_ids
++from src.prepare import HISTORY_POLICY
++from src.splits import DEVELOPMENT_END, OBSERVED, START, TEST_END, TEST_START, TIME, utc_column
+@@ -81,0 +83 @@ def build_phase_b_groups(
++    history_context_parquet: Optional[Path] = None,
+@@ -82,0 +85,8 @@ def build_phase_b_groups(
++    if holdout_parquet is not None and history_context_parquet is None:
++        raise ValueError("Frozen holdout features require an explicit history context artifact")
++    if history_context_parquet is not None and holdout_parquet is None:
++        raise ValueError("History context is only supplied during frozen final preparation")
++    dev_parquet = dev_parquet.resolve()
++    holdout_parquet = holdout_parquet.resolve() if holdout_parquet is not None else None
++    history_context_parquet = history_context_parquet.resolve() if history_context_parquet is not None else None
++    root = ROOT.resolve()
+@@ -83,0 +94 @@ def build_phase_b_groups(
++    identity = builder_identity()
+@@ -90 +101 @@ def build_phase_b_groups(
+-    dev_df[FLIGHT_ID] = dev_df[FLIGHT_ID].astype("string")
++    flight_ids(dev_df, strict=True)
+@@ -91,0 +103,2 @@ def build_phase_b_groups(
++    if not utc_column(dev_df, TIME).between(START, DEVELOPMENT_END, inclusive="left").all():
++        raise ValueError("Development targets outside frozen window")
+@@ -97 +110 @@ def build_phase_b_groups(
+-        target_df[FLIGHT_ID] = target_df[FLIGHT_ID].astype("string")
++        flight_ids(target_df, strict=True)
+@@ -99 +112,23 @@ def build_phase_b_groups(
+-        history_df = pd.concat([dev_df, target_df], axis=0)
++        if not utc_column(target_df, TIME).between(TEST_START, TEST_END, inclusive="left").all():
++            raise ValueError("Holdout targets outside frozen window")
++        # Keep the exploratory G3 chain unchanged; gap context feeds G1 only.
++        history_df = combine_history(dev_df, target_df) if need_tail else None
++        context_provenance = json.loads(history_context_parquet.with_suffix(".json").read_text())
++        if (context_provenance["artifact_sha256"] != file_sha256(history_context_parquet)
++                or context_provenance["scheduled_start_inclusive"] != str(DEVELOPMENT_END)
++                or context_provenance["scheduled_end_exclusive"] != str(TEST_START)
++                or context_provenance["cleaning_policy"] != HISTORY_POLICY
++                or context_provenance.get("builder") != identity):
++            raise ValueError("History context provenance differs from frozen preparation contract")
++        context_df = pq.read_table(history_context_parquet, columns=BASE_COLUMNS).to_pandas(ignore_metadata=True)
++        flight_ids(context_df, strict=True)
++        context_df = context_df.set_index(FLIGHT_ID, verify_integrity=True)
++        if (len(context_df) != context_provenance["rows"]
++                or not utc_column(context_df, TIME).between(
++                    DEVELOPMENT_END, TEST_START, inclusive="left").all()):
++            raise ValueError("History context rows outside declared UTC gap")
++        g1_columns = [c for c in BASE_COLUMNS if c != FLIGHT_ID]
++        congestion_history = combine_history(
++            context_df, dev_df[g1_columns], target_df[g1_columns])
++        if not need_tail:
++            history_df = congestion_history
+@@ -102,2 +137,2 @@ def build_phase_b_groups(
+-        source_meta_rel = str(holdout_parquet.relative_to(ROOT))
+-        print(f"Holdout mode: {len(target_df):,} target rows, {len(history_df):,} total history rows.")
++        source_meta_rel = str(holdout_parquet.relative_to(root))
++        print(f"Holdout mode: {len(target_df):,} target rows, {len(congestion_history):,} G1 history rows.")
+@@ -106,0 +142 @@ def build_phase_b_groups(
++        congestion_history = dev_df
+@@ -109 +145,14 @@ def build_phase_b_groups(
+-        source_meta_rel = str(dev_parquet.relative_to(ROOT))
++        source_meta_rel = str(dev_parquet.relative_to(root))
++
++    provenance = {"builder": identity, "history_rows": len(congestion_history),
++                  "source_sha256": {str(dev_parquet.relative_to(root)): file_sha256(dev_parquet)}}
++    if holdout_parquet is not None:
++        provenance["source_sha256"].update({
++            str(holdout_parquet.relative_to(root)): file_sha256(holdout_parquet),
++            str(history_context_parquet.relative_to(root)): file_sha256(history_context_parquet),
++        })
++        provenance["history_context"] = {
++            "path": str(history_context_parquet.relative_to(root)),
++            "provenance_sha256": file_sha256(history_context_parquet.with_suffix(".json")),
++            **context_provenance,
++        }
+@@ -135,0 +185 @@ def build_phase_b_groups(
++                congestion_history_df=congestion_history,
+@@ -142 +192 @@ def build_phase_b_groups(
+-            digest = hashlib.sha256(out_path.read_bytes()).hexdigest()
++            digest = file_sha256(out_path)
+@@ -150,0 +201 @@ def build_phase_b_groups(
++                "sha256": digest,
+@@ -160,0 +212 @@ def build_phase_b_groups(
++            "history_provenance": provenance,
+@@ -184,0 +237,2 @@ def main():
++    parser.add_argument("--history-context-parquet", type=Path, default=None,
++                        help="Gap-only operational records from prepare --holdout")
+@@ -189,0 +244 @@ def main():
++        history_context_parquet=args.history_context_parquet,
+diff --git a/src/features.py b/src/features.py
+index c112c9c..2508e13 100644
+--- a/src/features.py
++++ b/src/features.py
+@@ -24,0 +25 @@ from src.splits import OBSERVED, TIME
++from src.history import combine_history, flight_ids
+@@ -94,0 +96 @@ def build_features(
++    congestion_history_df: Optional[pd.DataFrame] = None,
+@@ -106,2 +108,6 @@ def build_features(
+-        Eligible development flight pool used to compute historical congestion and rotation
+-        history. If None, defaults to df itself.
++        Operational event pool, independent of training/scoring membership.
++        Events and their labels become observable at actual departure. If None,
++        defaults to df itself. Supply stable flight IDs as index or column.
++    congestion_history_df : Optional[pd.DataFrame]
++        Separate G1 pool including history-only context. Does not alter the
++        exploratory G3 aircraft-chain pool supplied through history_df.
+@@ -166 +172,3 @@ def build_features(
+-        X = _add_airport_congestion_features(df, cutoff, X, history_df=history_df)
++        X = _add_airport_congestion_features(
++            df, cutoff, X, history_df=congestion_history_df
++            if congestion_history_df is not None else history_df)
+@@ -208,0 +217,3 @@ def _add_airport_congestion_features(
++    target_ids = flight_ids(df)
++    # Validate/coalesce even for direct feature callers, before counting events.
++    pool = combine_history(pool, strict=False)
+@@ -209,0 +221,2 @@ def _add_airport_congestion_features(
++    if not valid_observed["LATE"].isin([0, 1]).all():
++        raise ValueError("Observable history requires binary LATE labels")
+@@ -215 +227,0 @@ def _add_airport_congestion_features(
+-    has_target_obs = OBSERVED in df.columns and "LATE" in df.columns
+@@ -241,8 +253,8 @@ def _add_airport_congestion_features(
+-        # Self-exclusion check: if target flight is in history_df and departed early inside its own window, exclude it
+-        if has_target_obs:
+-            in_history = np.asarray(match_idx.isin(pool.index), dtype=bool)
+-            target_actuals = df.loc[match_idx, OBSERVED].values
+-            target_lates = df.loc[match_idx, "LATE"].values
+-            is_self = in_history & (target_actuals >= window_starts) & (target_actuals <= window_ends)
+-            counts = counts - is_self.astype(int)
+-            late_sums = late_sums - (is_self & (target_lates == 1)).astype(int)
++        # Subtract the history copy by flight identity, using its event/label.
++        # Target outcomes are never needed to compute the target's own features.
++        own = pool.reindex(target_ids[pos])
++        own_actuals = own[OBSERVED].values
++        is_self = (own["Origin"].eq(origin).to_numpy()
++                   & (own_actuals >= window_starts) & (own_actuals <= window_ends))
++        counts = counts - is_self.astype(int)
++        late_sums = late_sums - (is_self & own["LATE"].eq(1).to_numpy()).astype(int)
+diff --git a/src/final_run.py b/src/final_run.py
+index 547441c..ce8ac3f 100644
+--- a/src/final_run.py
++++ b/src/final_run.py
+@@ -4,0 +5 @@ import json
++import os
+@@ -6,0 +8,3 @@ import resource
++import sys
++from datetime import datetime, timezone
++from importlib.metadata import version
+@@ -14,0 +19 @@ from src.evaluate import fit_indices, positive_scores, revision
++from src.history import file_sha256, verify_holdout_history
+@@ -17,2 +22,2 @@ from src.models_classical import FeatureSchema, classical_factories, classical_f
+-from src.phase_b_boosting import fit_with_stopping, pipeline
+-from src.phase_b_classical import file_digest
++from src.phase_b_boosting import ROUND_SELECTION_POLICY, fit_with_stopping, pipeline
++from src.phase_b_classical import file_digest, id_digest, write_json
+@@ -30,0 +36,11 @@ def configured_booster(name, schema, seed, params, rounds=None):
++def check_frozen_cohort(settings, metadata, rows=None):
++    if "cohort_rows" in settings and (
++            settings["cohort_rows"] != len(metadata)
++            or settings["cohort_ids_sha256"] != id_digest(metadata.index)):
++        raise ValueError("Development targets differ from the frozen cohort")
++    if rows is not None and "final_training_rows" in settings and (
++            settings["final_training_rows"] != len(rows)
++            or settings["final_training_ids_sha256"] != id_digest(metadata.index[rows])):
++        raise ValueError("Final fitting membership differs from the frozen cohort")
++
++
+@@ -38,0 +55,9 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++    check_frozen_cohort(settings, metadata)
++    if any(os.environ.get(name) != expected for name, expected in settings.get("runtime_environment", {}).items()):
++        raise ValueError("Thread environment differs from the frozen execution settings")
++    if holdout_manifest and "runtime_versions" in settings:
++        if any(version(name) != expected for name, expected in settings["runtime_versions"].items()):
++            raise ValueError("Runtime package versions differ from the frozen environment")
++    if ("boosting_round_selection" in settings
++            and settings["boosting_round_selection"] != ROUND_SELECTION_POLICY):
++        raise ValueError("Boosting round selection differs from the frozen procedure")
+@@ -77,0 +103 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++        check_frozen_cohort(settings, metadata, idx)
+@@ -80,0 +107 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++        history_provenance = verify_holdout_history(holdout_manifest)
+@@ -94 +121 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
+-        out.mkdir(parents=True, exist_ok=True)
++        out.mkdir(parents=True, exist_ok=False)
+@@ -99 +126 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
+-        out.mkdir(parents=True, exist_ok=True)
++        out.mkdir(parents=True, exist_ok=False)
+@@ -103,0 +131,15 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++    mode = "capacity_rehearsal" if capacity_rehearsal else "final" if holdout_manifest else "fold_four_rehearsal"
++    execution = {
++        "mode": mode, "revision": revision(), "started_utc": datetime.now(timezone.utc).isoformat(),
++        "configuration_sha256": file_digest(config), "manifest_sha256": dev.fingerprint,
++        "training_rows": len(idx), "training_ids_sha256": id_digest(metadata.index[idx]),
++        "scoring_rows": len(scored), "scoring_ids_sha256": id_digest(scored.index),
++        "seed": seed, "python": sys.version, "platform": platform.platform(),
++        "thread_environment": {name: os.environ.get(name) for name in (
++            "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "VECLIB_MAXIMUM_THREADS")},
++        "versions": {name: version(name) for name in (
++            "numpy", "pandas", "pyarrow", "scipy", "scikit-learn", "xgboost", "lightgbm", "catboost")},
++    }
++    write_json(out / "execution.json", execution)
++    receipts = out / "fit_receipts"
++    receipts.mkdir()
+@@ -115,0 +158 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++            selection = None
+@@ -124 +167 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
+-                model, _ = fit_with_stopping(features, metadata, idx, make)
++                model, _, selection = fit_with_stopping(features, metadata, idx, make, return_selection=True)
+@@ -127,0 +171,7 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++            receipt = dict(model=name, checkpoint_minutes=cp.minutes,
++                           configuration_sha256=execution["configuration_sha256"],
++                           revision=execution["revision"], seed=seed, training_rows=len(idx),
++                           training_ids_sha256=execution["training_ids_sha256"],
++                           recipe=recipes[minutes][name] if name in roster and recipes is not None else params,
++                           boosting_selection=selection, status="fitted")
++            write_json(receipts / f"{name}_{cp.minutes}.json", receipt)
+@@ -128,0 +179,2 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++            if not np.isfinite(prob).all() or ((prob < 0) | (prob > 1)).any():
++                raise ValueError(f"Invalid probabilities for {name}")
+@@ -135,0 +188,3 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++                receipt.update(status="capacity_scored", scoring_rows=len(scored), seconds=perf_counter() - start)
++                write_json(receipts / f"{name}_{cp.minutes}.json", receipt)
++                print(f"{mode}: {name}/{cp.minutes} complete ({perf_counter() - start:.1f}s)", flush=True)
+@@ -139,0 +195,4 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++            receipt.update(status="predictions_saved", scoring_rows=len(scored),
++                           prediction_sha256=file_digest(out / f"{name}_{cp.minutes}.parquet"),
++                           seconds=perf_counter() - start)
++            write_json(receipts / f"{name}_{cp.minutes}.json", receipt)
+@@ -142,0 +202 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++            print(f"{mode}: {name}/{cp.minutes} complete ({perf_counter() - start:.1f}s)", flush=True)
+@@ -148 +208 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
+-        "mode": "capacity_rehearsal" if capacity_rehearsal else "final" if holdout_manifest else "fold_four_rehearsal",
++        **execution, "mode": mode, "finished_utc": datetime.now(timezone.utc).isoformat(),
+@@ -151,0 +212,2 @@ def run(manifest, config, holdout_manifest=None, rehearsal_output=None, capacity
++        **({"holdout_manifest_sha256": file_sha256(holdout_manifest),
++            "history_provenance": history_provenance} if holdout_manifest else {}),
+diff --git a/src/history.py b/src/history.py
+new file mode 100644
+index 0000000..5861d4c
+--- /dev/null
++++ b/src/history.py
+@@ -0,0 +1,94 @@
++"""Identity and provenance contracts for prediction-time operational history."""
++
++import hashlib
++import json
++import subprocess
++from pathlib import Path
++
++import pandas as pd
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def file_sha256(path):
++    digest = hashlib.sha256()
++    with Path(path).open("rb") as source:
++        for block in iter(lambda: source.read(1024 * 1024), b""):
++            digest.update(block)
++    return digest.hexdigest()
++
++
++def builder_identity():
++    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
++                              capture_output=True, text=True, check=True).stdout.strip()
++    return {"git_revision": revision, "source_sha256": {
++        name: file_sha256(ROOT / name) for name in (
++            "src/prepare.py", "src/splits.py", "src/history.py",
++            "src/features.py", "src/build_phase_b_features.py",
++        )}}
++
++
++def verify_holdout_history(manifest, *, root=ROOT):
++    """Check final input provenance/hashes without parsing any flight records."""
++    document = json.loads(manifest.read_text())
++    provenance = document.get("history_provenance", {})
++    context = provenance.get("history_context")
++    if not context:
++        raise ValueError("Final features require frozen history context provenance")
++    identity = builder_identity()
++    if provenance.get("builder") != identity or context.get("builder") != identity:
++        raise ValueError("Final history preparation/builder differs from execution revision")
++    for path, expected in provenance["source_sha256"].items():
++        if file_sha256(root / path) != expected:
++            raise ValueError("Final history source hash mismatch")
++    context_path = root / context["path"]
++    if (file_sha256(context_path) != context["artifact_sha256"]
++            or file_sha256(context_path.with_suffix(".json")) != context["provenance_sha256"]):
++        raise ValueError("Final history context hash mismatch")
++    for checkpoint in document["checkpoints"]:
++        if file_sha256(root / checkpoint["path"]) != checkpoint["sha256"]:
++            raise ValueError("Final checkpoint feature hash mismatch")
++    return provenance
++
++
++def flight_ids(frame, *, unique=True, strict=False):
++    """Use flight_id, never a concatenation's incidental row numbers.
++
++    Legacy in-memory feature callers may supply a stable unnamed index. Persisted
++    preparation/build inputs must supply nonmissing, nonblank string flight IDs.
++    """
++    ids = pd.Index(frame["flight_id"] if "flight_id" in frame else frame.index)
++    if ids.isna().any() or (unique and ids.has_duplicates):
++        raise ValueError("Flight IDs must be nonmissing and unique")
++    if strict or ids.name == "flight_id":
++        if len(ids) and (pd.api.types.infer_dtype(ids) != "string"
++                         or any(not value or value != value.strip() for value in ids)):
++            raise ValueError("Flight IDs must be nonblank, unpadded strings")
++    return ids
++
++
++def combine_history(*frames, strict=True):
++    """Coalesce identical flight copies; reject conflicts, preserving first order.
++
++    Inputs must project the same history fields. Comparing every supplied field
++    prevents an arbitrary copy from choosing the event time or delay label.
++    """
++    normalized = []
++    columns = None
++    for frame in frames:
++        ids = flight_ids(frame, unique=False, strict=strict)
++        values = frame.drop(columns="flight_id", errors="ignore").copy(deep=False)
++        if columns is None:
++            columns = set(values.columns)
++        elif columns != set(values.columns):
++            raise ValueError("History sources must have the same projected columns")
++        values.index = ids.rename("flight_id")
++        normalized.append(values)
++    pool = normalized[0] if len(normalized) == 1 else pd.concat(normalized)
++    repeated = pool.index.duplicated(keep=False)
++    if repeated.any():
++        copies = pool.loc[repeated].reset_index().drop_duplicates()
++        if copies.flight_id.duplicated().any():
++            raise ValueError("Conflicting copies of the same flight ID in history")
++        pool = pool.loc[~pool.index.duplicated(keep="first")]
++    return pool
+diff --git a/src/phase_b_boosting.py b/src/phase_b_boosting.py
+index 18b40b5..c067065 100644
+--- a/src/phase_b_boosting.py
++++ b/src/phase_b_boosting.py
+@@ -47,0 +48,9 @@ GRIDS = {
++ROUND_SELECTION_POLICY = {
++    "candidate_rounds": [10, 30, 60],
++    "trailing_days": 14,
++    "gap_days": 1,
++    "metric": "average_precision",
++    "stop_at_first_non_improvement": True,
++    "refit_on_all_eligible_training_rows": True,
++}
++
+@@ -67 +76 @@ def tune_run(X, meta, train, valid, seed, make):
+-def fit_with_stopping(X, meta, rows, make):
++def fit_with_stopping(X, meta, rows, make, *, return_selection=False):
+@@ -76 +85,2 @@ def fit_with_stopping(X, meta, rows, make):
+-    for rounds in (10, 30, 60):
++    trials = []
++    for rounds in ROUND_SELECTION_POLICY["candidate_rounds"]:
+@@ -78,0 +89 @@ def fit_with_stopping(X, meta, rows, make):
++        trials.append(dict(rounds=rounds, average_precision=float(score)))
+@@ -83,0 +95,7 @@ def fit_with_stopping(X, meta, rows, make):
++    if return_selection:
++        return model, chosen, dict(
++            policy=ROUND_SELECTION_POLICY, boundary_utc=str(boundary),
++            inner_training_rows=len(inner), trailing_validation_rows=len(stop),
++            inner_training_ids_sha256=id_digest(meta.index[inner]),
++            trailing_validation_ids_sha256=id_digest(meta.index[stop]),
++            selected_rounds=chosen, trials=trials)
+diff --git a/src/prepare.py b/src/prepare.py
+index 93182ff..6930150 100644
+--- a/src/prepare.py
++++ b/src/prepare.py
+@@ -5,0 +6 @@ import os
++from importlib.metadata import version
+@@ -14,0 +16 @@ from src.download import RAW
++from src.history import builder_identity, file_sha256, flight_ids
+@@ -27,0 +30,9 @@ TEXT_COLUMNS = {
++HISTORY_CONTEXT_NAME = "flights_history_context.parquet"
++HISTORY_POLICY = (
++    "clean_month: exact raw duplicates removed; cancelled/unknown excluded; "
++    "diverted retained; known origin zone; valid HHMM and integer delay in "
++    "[-1440,10080] minutes; pinned tzdata; ambiguous/nonexistent schedules and "
++    "inconsistent departure clocks excluded; LATE = delay >= 15; "
++    "membership by reconstructed scheduled UTC; labels observable at actual departure"
++)
++
+@@ -54,23 +65,7 @@ def departure_times(frame, zones, scheduled_minutes, actual_minutes, delay):
+-        candidates = [
+-            wall_clock.dt.tz_localize(tz, ambiguous=dst, nonexistent="NaT").dt.tz_convert("UTC")
+-            for dst in (True, False)
+-        ]
+-
+-        # DepDelay gives elapsed minutes and resolves the actual local calendar date.
+-        # Validate the resulting wall clock against the independently published DepTime.
+-        elapsed = pd.to_timedelta(delay.loc[members], unit="min")
+-        expected_clock = actual_minutes.loc[members] % (24 * 60)
+-        actual_candidates = [candidate + elapsed for candidate in candidates]
+-        matches = []
+-        for candidate in actual_candidates:
+-            clock = candidate.dt.tz_convert(tz).dt
+-            matches.append((clock.hour * 60 + clock.minute).eq(expected_clock))
+-
+-        first, second = candidates
+-        first_matches, second_matches = matches
+-        use_first = first_matches & (~second_matches | first.eq(second))
+-        use_second = second_matches & ~first_matches
+-        scheduled.loc[members] = first.where(use_first).fillna(second.where(use_second))
+-        actual.loc[members] = actual_candidates[0].where(use_first).fillna(
+-            actual_candidates[1].where(use_second)
+-        )
++        # Two possible UTC instants cannot be distinguished from the schedule alone.
++        instant = wall_clock.dt.tz_localize(tz, ambiguous="NaT", nonexistent="NaT").dt.tz_convert("UTC")
++        observed = instant + pd.to_timedelta(delay.loc[members], unit="min")
++        clock = observed.dt.tz_convert(tz).dt
++        valid = (clock.hour * 60 + clock.minute).eq(actual_minutes.loc[members] % (24 * 60))
++        scheduled.loc[members] = instant.where(valid)
++        actual.loc[members] = observed.where(valid)
+@@ -143,2 +138,5 @@ def prepare(raw, output, *, holdout=False):
+-    partial = target.with_suffix(".part")
+-    writer = None
++    targets = {"holdout" if holdout else "development": target}
++    if holdout:
++        targets["context"] = output / HISTORY_CONTEXT_NAME
++    partials = {key: path.with_suffix(".part") for key, path in targets.items()}
++    writers, schemas = {}, {}
+@@ -145,0 +144,3 @@ def prepare(raw, output, *, holdout=False):
++    sources = {"airports.csv": file_sha256(raw / "airports.csv")} if holdout else {}
++    context_rows = 0
++    context_bounds = {name: [None, None] for name in (TIME, OBSERVED)}
+@@ -147 +148,3 @@ def prepare(raw, output, *, holdout=False):
+-        for month in (range(11, 13) if holdout else range(1, 11)):
++        # October local schedules can spill into the UTC gap. Read all adjacent
++        # archives, reconstruct timestamps once, then select by UTC, never month.
++        for month in (range(10, 13) if holdout else range(1, 11)):
+@@ -148,0 +152,2 @@ def prepare(raw, output, *, holdout=False):
++            if holdout:
++                sources[archive.name] = file_sha256(archive)
+@@ -169 +174 @@ def prepare(raw, output, *, holdout=False):
+-            cleaned, counts = clean_month(frame, zones, start=TEST_START if holdout else START,
++            cleaned, counts = clean_month(frame, zones, start=DEVELOPMENT_END if holdout else START,
+@@ -172 +177,3 @@ def prepare(raw, output, *, holdout=False):
+-                for dest, group in cleaned.groupby("Dest"):
++                # Preserve the existing arrival audit for targets only. G1 gap
++                # context depends solely on the common departure cleaner.
++                for dest, group in cleaned.loc[cleaned[TIME] >= TEST_START].groupby("Dest"):
+@@ -181 +188,2 @@ def prepare(raw, output, *, holdout=False):
+-            cleaned.insert(0, "flight_id", prefix + cleaned.index.astype(str))
++            cleaned.insert(0, "flight_id", pd.array(prefix + cleaned.index.astype(str), dtype="string"))
++            flight_ids(cleaned, strict=True)
+@@ -183,6 +191,21 @@ def prepare(raw, output, *, holdout=False):
+-            table = pa.Table.from_pandas(cleaned, preserve_index=False)
+-            if writer is None:
+-                schema = table.schema
+-                writer = pq.ParquetWriter(partial, schema, compression="zstd", compression_level=6)
+-            writer.write_table(table.cast(schema, safe=True))
+-            del table, cleaned
++            partitions = {"development": cleaned}
++            if holdout:
++                partitions = {
++                    "holdout": cleaned.loc[cleaned[TIME].between(TEST_START, TEST_END, inclusive="left")],
++                    "context": cleaned.loc[cleaned[TIME].between(DEVELOPMENT_END, TEST_START, inclusive="left")],
++                }
++                context = partitions["context"]
++                context_rows += len(context)
++                for name in context_bounds:
++                    if len(context):
++                        lo, hi = context_bounds[name]
++                        context_bounds[name] = [min(lo, context[name].min()) if lo is not None else context[name].min(),
++                                                max(hi, context[name].max()) if hi is not None else context[name].max()]
++            for key, rows in partitions.items():
++                table = pa.Table.from_pandas(rows, preserve_index=False)
++                if key not in writers:
++                    schemas[key] = table.schema
++                    writers[key] = pq.ParquetWriter(partials[key], table.schema,
++                                                    compression="zstd", compression_level=6)
++                writers[key].write_table(table.cast(schemas[key], safe=True))
++            del table, cleaned, partitions
+@@ -192,4 +215,21 @@ def prepare(raw, output, *, holdout=False):
+-        writer.close()
+-        writer = None
+-        os.replace(partial, target)
+-        (output / "cleaning_counts.json").write_text(json.dumps(report, indent=2) + "\n")
++        for writer in writers.values():
++            writer.close()
++        writers.clear()
++        for key, path in targets.items():
++            os.replace(partials[key], path)
++        report_name = "holdout_cleaning_counts.json" if holdout else "cleaning_counts.json"
++        (output / report_name).write_text(json.dumps(report, indent=2) + "\n")
++        if holdout:
++            context_path = targets["context"]
++            provenance = {
++                "artifact_sha256": file_sha256(context_path), "rows": context_rows,
++                "scheduled_start_inclusive": str(DEVELOPMENT_END),
++                "scheduled_end_exclusive": str(TEST_START),
++                "observed_bounds": {name: [str(v) if v is not None else None for v in bounds]
++                                    for name, bounds in context_bounds.items()},
++                "cleaning_policy": HISTORY_POLICY, "cleaning_counts": report,
++                "flight_id_policy": "2025-MM-<zero-based original CSV row>; bound to archive SHA-256",
++                "source_sha256": sources, "builder": builder_identity(),
++                "dependencies": {name: version(name) for name in ("tzdata", "timezonefinder", "pandas")},
++            }
++            context_path.with_suffix(".json").write_text(json.dumps(provenance, indent=2) + "\n")
+@@ -197 +237 @@ def prepare(raw, output, *, holdout=False):
+-        if writer is not None:
++        for writer in writers.values():
+@@ -199 +239,2 @@ def prepare(raw, output, *, holdout=False):
+-        partial.unlink(missing_ok=True)
++        for partial in partials.values():
++            partial.unlink(missing_ok=True)
+@@ -205,0 +247,2 @@ if __name__ == "__main__":
++    parser.add_argument("--holdout", action="store_true",
++                        help="Frozen final preparation only: reserved targets plus gap history context")
+@@ -207 +250 @@ if __name__ == "__main__":
+-    prepare(options.raw, options.output)
++    prepare(options.raw, options.output, holdout=options.holdout)
+diff --git a/tests/test_final_freeze.py b/tests/test_final_freeze.py
+new file mode 100644
+index 0000000..e16c611
+--- /dev/null
++++ b/tests/test_final_freeze.py
+@@ -0,0 +1,64 @@
++"""Final cohort guards and durable training-only boosting selection evidence."""
++import unittest
++import json
++import tempfile
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++
++from src.final_run import check_frozen_cohort
++from src.phase_b_boosting import ROUND_SELECTION_POLICY, fit_with_stopping
++from src.phase_b_classical import id_digest
++from src.splits import OBSERVED, TIME
++from tools.execute_200k_final import verify_freeze
++
++
++class FinalFreezeTests(unittest.TestCase):
++    def test_missing_team_freeze_cannot_authorize_test_access(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            (root / "frozen_config.json").write_text(json.dumps({"frozen_revision": "frozen"}))
++            approval = root / "approval.json"
++            approval.write_text(json.dumps({"team_freeze_approved": False}))
++            with self.assertRaisesRegex(ValueError, "team final-freeze approval"):
++                verify_freeze(root, approval)
++
++    def test_frozen_cohort_guard_rejects_enlargement_and_changed_fit_membership(self):
++        meta = pd.DataFrame(index=pd.Index(["a", "b", "c"], name="flight_id"))
++        config = dict(cohort_rows=3, cohort_ids_sha256=id_digest(meta.index), final_training_rows=2,
++                      final_training_ids_sha256=id_digest(meta.index[[0, 1]]))
++        check_frozen_cohort(config, meta, np.array([0, 1]))
++        with self.assertRaisesRegex(ValueError, "frozen cohort"):
++            check_frozen_cohort(config, meta.reindex(["a", "b", "c", "extra"]))
++        with self.assertRaisesRegex(ValueError, "fitting membership"):
++            check_frozen_cohort(config, meta, np.array([0, 2]))
++
++    def test_round_selection_receipt_records_only_training_events_and_all_trials(self):
++        times = pd.date_range("2025-01-01", periods=120, tz="UTC")
++        meta = pd.DataFrame({TIME: times, OBSERVED: times, "LATE": np.arange(120) % 2})
++        meta.loc[25, OBSERVED] = times[103]  # Not observable before inner cutoff.
++        fitted = []
++
++        class Constant:
++            def fit(self, frame, y):
++                fitted.append(frame.index.to_numpy())
++                return self
++
++            def predict_proba(self, frame):
++                return np.full((len(frame), 2), 0.5)
++
++        _, rounds, receipt = fit_with_stopping(meta[[TIME]], meta, np.arange(105),
++                                              lambda n: Constant(), return_selection=True)
++        self.assertEqual(rounds, 10)
++        self.assertEqual(receipt["policy"], ROUND_SELECTION_POLICY)
++        self.assertEqual([r["rounds"] for r in receipt["trials"]], [10, 30])
++        self.assertNotIn(25, fitted[0])
++        self.assertEqual(receipt["inner_training_ids_sha256"], id_digest(meta.index[fitted[0]]))
++        self.assertEqual(receipt["inner_training_rows"], len(fitted[0]))
++        np.testing.assert_array_equal(fitted[-1], np.arange(105))
++        self.assertLess(max(fitted[-1]), 105)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_gap_history.py b/tests/test_gap_history.py
+new file mode 100644
+index 0000000..5b5b347
+--- /dev/null
++++ b/tests/test_gap_history.py
+@@ -0,0 +1,287 @@
++"""Synthetic closed-holdout regressions; no reserved records or scorer calls."""
++
++import json
++import os
++import tempfile
++import unittest
++from pathlib import Path
++from unittest.mock import patch
++from zipfile import ZipFile
++
++import pandas as pd
++
++from src import build_phase_b_features as builder
++from src.features import EXPERIMENTAL_TAIL_PREDICTORS, build_features
++from src.history import builder_identity, combine_history, file_sha256, flight_ids, verify_holdout_history
++from src.prepare import HISTORY_CONTEXT_NAME, HISTORY_POLICY, prepare
++from src.splits import DEVELOPMENT_END, OBSERVED, TEST_START, TIME, get_test_split
++
++
++def flights(ids, scheduled, actual, late, origin="JFK"):
++    return pd.DataFrame({
++        TIME: pd.to_datetime(scheduled, utc=True),
++        OBSERVED: pd.to_datetime(actual, utc=True), "LATE": late,
++        "Origin": origin, "Dest": "BOS", "Reporting_Airline": "AA",
++        "CRSElapsedTime": 60, "Distance": 200,
++    }, index=pd.Index(ids, name="flight_id"))
++
++
++class GapHistoryTests(unittest.TestCase):
++    def setUp(self):
++        self.dev = flights(["dev"], ["2025-10-30 23:30"], ["2025-10-30 23:45"], [1])
++        self.target = flights(["target"], ["2025-11-02 00:00"], ["2025-11-02 00:20"], [1])
++        actual = ["15:00:00", "16:00:00", "18:00:00", "14:59:59", "18:00:01",
++                  "20:00:00", "21:30:00", "23:00:00", "19:59:59", "23:00:01"]
++        actual = pd.to_datetime([f"2025-11-01 {t}" for t in actual], utc=True)
++        late = [1, 0, 1, 0, 1, 0, 1, 0, 1, 1]
++        scheduled = actual - pd.to_timedelta([20 * value for value in late], unit="min")
++        self.context = flights([f"gap-{i}" for i in range(10)], scheduled, actual, late)
++
++    def features(self, minutes, context=None, target=None):
++        return build_features(
++            self.target if target is None else target, pd.Timedelta(minutes=minutes),
++            history_df=combine_history(self.dev, self.target,
++                                       self.context if context is None else context),
++            feature_group="G1")
++
++    def test_original_defect_and_both_checkpoints_with_exact_boundaries(self):
++        old_pool = pd.concat([self.dev, self.target])
++        for minutes, fraction in [(360, 2 / 3), (60, 1 / 3)]:
++            with self.subTest(minutes=minutes):
++                old = build_features(self.target, pd.Timedelta(minutes=minutes), history_df=old_pool)
++                self.assertEqual(old.loc["target", "origin_departures_3h"], 0)
++                self.assertTrue(pd.isna(old.loc["target", "origin_late_rate_3h"]))
++                fixed = self.features(minutes)
++                # 6h: [15:00,18:00] = late, on-time, late => 3 and 2/3.
++                # 1h: [20:00,23:00] = on-time, late, on-time => 3 and 1/3.
++                # Events one second outside either end are excluded.
++                self.assertEqual(fixed.loc["target", "origin_departures_3h"], 3)
++                self.assertAlmostEqual(fixed.loc["target", "origin_late_rate_3h"], fraction, places=6)
++
++    def test_post_checkpoint_events_and_target_outcomes_do_not_affect_features(self):
++        for minutes, after in [(360, [4, 5, 6, 7, 8, 9]), (60, [9])]:
++            context = self.context.copy()
++            context.loc[context.index[after], OBSERVED] = pd.Timestamp("2025-11-03", tz="UTC")
++            context.loc[context.index[after], "LATE"] = 0
++            target = self.target.copy()
++            # Even an implausibly early target event is excluded by identity.
++            target.loc["target", OBSERVED] = target.loc["target", TIME] - pd.Timedelta(minutes=minutes)
++            target.loc["target", "LATE"] = 0
++            pd.testing.assert_frame_equal(self.features(minutes), self.features(minutes, context, target))
++            own_in_history = build_features(
++                target, pd.Timedelta(minutes=minutes),
++                history_df=combine_history(self.dev, context, target), feature_group="G1")
++            pd.testing.assert_frame_equal(self.features(minutes), own_in_history)
++
++    def test_scheduled_gap_flight_label_unavailable_until_actual_departure(self):
++        future = flights(["delayed-gap"], ["2025-10-31 23:00"], ["2025-11-02 01:00"], [1])
++        for minutes in (360, 60):
++            pd.testing.assert_frame_equal(self.features(minutes), self.features(
++                minutes, pd.concat([self.context, future])))
++
++    def test_duplicates_coalesce_and_conflicts_fail(self):
++        for minutes in (360, 60):
++            repeated = pd.concat([self.context, self.context, self.dev, self.target])
++            pd.testing.assert_frame_equal(self.features(minutes), self.features(minutes, repeated))
++            # Direct feature callers are protected as well as the assembly path.
++            direct = build_features(self.target, pd.Timedelta(minutes=minutes), history_df=repeated)
++            pd.testing.assert_frame_equal(self.features(minutes), direct)
++        for column, value in [("LATE", 0), ("Origin", "BOS"),
++                              (OBSERVED, pd.Timestamp("2025-11-01 15:01Z")),
++                              (TIME, pd.Timestamp("2025-11-01 14:41Z"))]:
++            conflict = self.context.iloc[[0]].copy()
++            conflict[column] = value
++            with self.subTest(column=column), self.assertRaisesRegex(ValueError, "Conflicting"):
++                combine_history(self.context, conflict)
++
++    def test_identity_validation(self):
++        for bad in [None, "", " bad", 123]:
++            frame = self.context.iloc[[0]].copy()
++            frame.index = pd.Index([bad], name="flight_id")
++            with self.subTest(bad=bad), self.assertRaises(ValueError):
++                combine_history(frame)
++        with self.assertRaisesRegex(ValueError, "unique"):
++            flight_ids(pd.concat([self.target, self.target]), strict=True)
++
++    def test_empty_and_irrelevant_context_preserve_valid_behavior(self):
++        # Use the gap events as ordinary history to make baseline nonempty.
++        baseline = pd.concat([self.dev, self.context, self.target])
++        other_airport = self.context.copy()
++        other_airport.index = "other-" + other_airport.index
++        other_airport["Origin"] = "LAX"
++        too_old = self.dev.copy()
++        too_old.index = pd.Index(["old"], name="flight_id")
++        for minutes in (360, 60):
++            expected = build_features(self.target, pd.Timedelta(minutes=minutes), history_df=baseline)
++            for context in [self.context.iloc[:0], other_airport, too_old]:
++                actual = build_features(self.target, pd.Timedelta(minutes=minutes),
++                                        history_df=combine_history(baseline, context))
++                pd.testing.assert_frame_equal(expected, actual)
++
++    def test_membership_labels_and_nonmonotonic_target_order_are_preserved(self):
++        second = self.target.copy()
++        second.index = pd.Index(["a-target"], name="flight_id")
++        second[TIME] += pd.Timedelta(minutes=30)
++        second[OBSERVED] += pd.Timedelta(minutes=30)
++        targets = pd.concat([self.target, second])  # Deliberately not ID sorted.
++        history = combine_history(self.context, self.dev, targets)
++        train, test = get_test_split(history)
++        self.assertEqual(history.index[train].tolist(), ["dev"])
++        self.assertEqual(history.index[test].tolist(), targets.index.tolist())
++        pd.testing.assert_frame_equal(history.loc[targets.index], targets)
++        for minutes in (360, 60):
++            features = build_features(targets, pd.Timedelta(minutes=minutes), history_df=history)
++            self.assertEqual(features.index.tolist(), targets.index.tolist())
++            self.assertTrue(set(features.index).isdisjoint(self.context.index))
++
++    def test_self_exclusion_uses_flight_id_column_not_incidental_indices(self):
++        target = self.target.reset_index()
++        target[OBSERVED] = pd.Timestamp("2025-11-01 18:00Z")
++        target["LATE"] = 0
++        pool = pd.concat([self.context.reset_index(), target], ignore_index=True)
++        actual = build_features(target, pd.Timedelta(hours=6), history_df=pool)
++        self.assertEqual(actual.loc[0, "origin_departures_3h"], 3)
++        self.assertAlmostEqual(actual.loc[0, "origin_late_rate_3h"], 2 / 3, places=6)
++
++    def test_gap_context_does_not_change_exploratory_aircraft_chain(self):
++        def with_tail(frame):
++            return frame.assign(Tail_Number="N1", tail_number_missing=False,
++                                scheduled_arrival_utc=frame[TIME] + pd.Timedelta(hours=1),
++                                actual_arrival_utc=frame[OBSERVED] + pd.Timedelta(hours=1))
++        target, dev, context = map(with_tail, [self.target, self.dev, self.context])
++        old_history = combine_history(dev, target)
++        for minutes in (360, 60):
++            old = build_features(target, pd.Timedelta(minutes=minutes),
++                                 history_df=old_history, feature_group="G3")
++            fixed = build_features(target, pd.Timedelta(minutes=minutes), history_df=old_history,
++                                   congestion_history_df=combine_history(context, dev, target), feature_group="G3")
++            columns = [p["name"] for p in EXPERIMENTAL_TAIL_PREDICTORS]
++            pd.testing.assert_frame_equal(old[columns], fixed[columns])
++            self.assertEqual(fixed.loc["target", "origin_departures_3h"], 3)
++
++    def test_builder_accepts_explicit_empty_context_and_preserves_old_features(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            dev_path, target_path, context_path = [root / f"{name}.parquet" for name in ("dev", "target", "context")]
++            self.dev.reset_index().to_parquet(dev_path, index=False)
++            self.target.reset_index().to_parquet(target_path, index=False)
++            self.context.iloc[:0].reset_index().to_parquet(context_path, index=False)
++            context_path.with_suffix(".json").write_text(json.dumps({
++                "artifact_sha256": file_sha256(context_path), "rows": 0,
++                "scheduled_start_inclusive": str(DEVELOPMENT_END),
++                "scheduled_end_exclusive": str(TEST_START),
++                "cleaning_policy": HISTORY_POLICY, "builder": builder_identity(),
++            }))
++            with patch.multiple(builder, ROOT=root, OUT_DIR=root / "features", MANIFEST_DIR=root / "manifests"):
++                previous = Path.cwd()
++                try:
++                    os.chdir(root)
++                    builder.build_phase_b_groups(["G1"], Path(dev_path.name), Path(target_path.name), Path(context_path.name))
++                finally:
++                    os.chdir(previous)
++            for minutes in (360, 60):
++                expected = build_features(self.target, pd.Timedelta(minutes=minutes),
++                                          history_df=pd.concat([self.dev, self.target]))
++                actual = pd.read_parquet(root / f"features/holdout/features_G1_{minutes}m.parquet").set_index("flight_id")
++                pd.testing.assert_frame_equal(expected, actual, check_index_type=False)
++
++
++def raw_row(date, origin, scheduled, actual=None, delay=0):
++    return dict(FlightDate=date, Origin=origin, Dest="HNL", Tail_Number="N1",
++                Cancelled=0, Diverted=0, CRSDepTime=scheduled,
++                DepTime=scheduled if actual is None else actual, DepDelay=delay,
++                CRSElapsedTime=60, ActualElapsedTime=60, CRSArrTime=1200, ArrTime=1200,
++                Reporting_Airline="AA", Distance=200)
++
++
++class FinalPreparationTests(unittest.TestCase):
++    def test_frozen_preparation_and_builder_with_synthetic_archives_only(self):
++        with tempfile.TemporaryDirectory() as directory:
++            root = Path(directory)
++            raw, output = root / "raw", root / "processed"
++            raw.mkdir()
++            pd.DataFrame({"iata_code": ["HNL", "GUM"], "latitude_deg": [21, 13],
++                          "longitude_deg": [-157, 144], "iso_country": ["US", "GU"]}).to_csv(
++                              raw / "airports.csv", index=False)
++            months = {
++                10: [raw_row("2025-10-30", "HNL", 1359),  # 23:59 UTC: development.
++                     raw_row("2025-10-30", "HNL", 1400),  # Exact gap lower bound.
++                     raw_row("2025-10-31", "HNL", 2350)],  # November 1 UTC.
++                11: [raw_row("2025-11-01", "GUM", 100),  # October 31 UTC from November archive.
++                     raw_row("2025-11-01", "HNL", 1400),  # Exact test lower bound.
++                     raw_row("2025-11-01", "HNL", 1359),
++                     raw_row("2025-11-01", "HNL", 440, 500, 20),  # 15:00Z, late.
++                     raw_row("2025-11-01", "HNL", 800),  # 18:00Z, on-time.
++                     raw_row("2025-11-01", "HNL", 1000),  # 20:00Z, on-time.
++                     raw_row("2025-11-01", "HNL", 1240, 1300, 20)],  # 23:00Z, late.
++                12: [raw_row("2025-12-31", "HNL", 2350)],
++            }
++            for month, rows in months.items():
++                path = raw / f"On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_{month}.zip"
++                with ZipFile(path, "w") as archive:
++                    archive.writestr("flights.csv", pd.DataFrame(rows).to_csv(index=False))
++            with patch("src.prepare.TimezoneFinder") as finder:
++                finder.return_value.timezone_at.side_effect = lambda lng, lat: (
++                    "Pacific/Honolulu" if lng < 0 else "Pacific/Guam")
++                prepare(raw, output, holdout=True)
++            context_path = output / HISTORY_CONTEXT_NAME
++            context = pd.read_parquet(context_path).set_index("flight_id")
++            targets_path = output / "flights_holdout.parquet"
++            targets = pd.read_parquet(targets_path).set_index("flight_id")
++            self.assertEqual(context.index.tolist(), ["2025-10-1", "2025-10-2", "2025-11-0",
++                                                     "2025-11-3", "2025-11-4", "2025-11-5",
++                                                     "2025-11-6", "2025-11-2"])
++            self.assertEqual(targets.index.tolist(), ["2025-11-1", "2025-12-0"])
++            self.assertEqual(context.loc["2025-10-1", TIME], DEVELOPMENT_END)
++            self.assertEqual(context.loc["2025-11-0", TIME], pd.Timestamp("2025-10-31 15:00Z"))
++            self.assertEqual(targets.iloc[0][TIME], TEST_START)
++            provenance = json.loads(context_path.with_suffix(".json").read_text())
++            self.assertEqual(provenance["artifact_sha256"], file_sha256(context_path))
++            self.assertEqual(provenance["builder"], builder_identity())
++            self.assertEqual(len(provenance["source_sha256"]), 4)
++            dev_path = output / "development.parquet"
++            flights(["dev"], ["2025-10-30"], ["2025-10-30"], [0]).reset_index().to_parquet(dev_path, index=False)
++            with patch.multiple(builder, ROOT=root, OUT_DIR=output / "features", MANIFEST_DIR=root / "manifests"):
++                builder.build_phase_b_groups(["G1"], dev_path, targets_path, context_path)
++            manifest_path = root / "manifests/holdout_manifest_G1.json"
++            manifest = json.loads(manifest_path.read_text())
++            self.assertEqual(manifest["development"]["path"], str(targets_path.relative_to(root)))
++            self.assertEqual(manifest["history_provenance"]["history_context"]["rows"], 8)
++            for checkpoint in manifest["checkpoints"]:
++                features = pd.read_parquet(root / checkpoint["path"]).set_index("flight_id")
++                self.assertEqual(features.index.tolist(), targets.index.tolist())
++                self.assertEqual(features.loc["2025-11-1", "origin_departures_3h"], 2)
++                self.assertEqual(features.loc["2025-11-1", "origin_late_rate_3h"], 0.5)
++            verify_holdout_history(manifest_path, root=root)  # No scorer.
++            changed = json.loads(manifest_path.read_text())
++            changed["history_provenance"]["builder"]["git_revision"] = "stale"
++            manifest_path.write_text(json.dumps(changed))
++            with self.assertRaisesRegex(ValueError, "differs from execution revision"):
++                verify_holdout_history(manifest_path, root=root)
++            manifest_path.write_text(json.dumps(manifest))
++            feature_path = root / manifest["checkpoints"][0]["path"]
++            saved = feature_path.read_bytes()
++            feature_path.write_bytes(saved + b"changed")
++            with self.assertRaisesRegex(ValueError, "feature hash mismatch"):
++                verify_holdout_history(manifest_path, root=root)
++            feature_path.write_bytes(saved)
++            context_path.with_suffix(".json").write_text("{}")
++            with self.assertRaisesRegex(ValueError, "hash mismatch"):
++                verify_holdout_history(manifest_path, root=root)
++            self.assertFalse((output / "final_once").exists())
++
++    def test_missing_context_fails_before_any_flight_file_is_opened(self):
++        with patch.object(builder.pq, "read_table", side_effect=AssertionError("opened records")):
++            with self.assertRaisesRegex(ValueError, "explicit history context"):
++                builder.build_phase_b_groups(["G1"], Path("unused"), Path("reserved"))
++
++    def test_final_provenance_guard_rejects_legacy_manifest(self):
++        with tempfile.TemporaryDirectory() as directory:
++            manifest = Path(directory) / "manifest.json"
++            manifest.write_text("{}")
++            with self.assertRaisesRegex(ValueError, "require frozen history context"):
++                verify_holdout_history(manifest)
++
++
++if __name__ == "__main__":
++    unittest.main()
+diff --git a/tests/test_protocol.py b/tests/test_protocol.py
+index 1cf888c..6827c96 100644
+--- a/tests/test_protocol.py
++++ b/tests/test_protocol.py
+@@ -45,2 +45,2 @@ class PreparationTests(unittest.TestCase):
+-        self.assertEqual(scheduled.iloc[0], pd.Timestamp("2025-11-02 05:50Z"))
+-        self.assertEqual(actual.iloc[0], pd.Timestamp("2025-11-02 06:10Z"))
++        self.assertTrue(pd.isna(scheduled.iloc[0]))
++        self.assertTrue(pd.isna(actual.iloc[0]))
+diff --git a/tools/execute_200k_final.py b/tools/execute_200k_final.py
+new file mode 100644
+index 0000000..73148da
+--- /dev/null
++++ b/tools/execute_200k_final.py
+@@ -0,0 +1,90 @@
++"""Execute the fixed 200k final protocol only after recorded team freeze approval.
++
++No reserved records are accessed until the signed configuration, development
++rehearsals, environment, execution revision and full-history hash pass the gate.
++"""
++import argparse
++import json
++import shutil
++import subprocess
++from importlib.metadata import version
++from pathlib import Path
++
++from src import download
++from src.build_phase_b_features import build_phase_b_groups
++from src.evaluate import revision
++from src.final_run import run
++from src.history import file_sha256
++from src.prepare import HISTORY_CONTEXT_NAME, prepare
++from tools.freeze_audit import rebuild
++
++ROOT = Path(__file__).resolve().parents[1]
++
++
++def verify_freeze(preparation, signoff):
++    config_path = preparation / "frozen_config.json"
++    config = json.loads(config_path.read_text())
++    approval = json.loads(signoff.read_text())
++    required = dict(team_freeze_approved=True, authorize_holdout_access=True,
++                    experiment="fixed_200k_G1_full_holdout", frozen_revision=config["frozen_revision"],
++                    configuration_sha256=file_sha256(config_path))
++    if any(approval.get(k) != v for k, v in required.items()) or not all(
++            isinstance(approval.get(k), str) and approval[k].strip() for k in ("approved_by", "approved_at_utc")):
++        raise ValueError("Recorded team final-freeze approval for this exact configuration is required")
++    if revision() != config["frozen_revision"]:
++        raise ValueError("Use the reviewed clean detached execution revision")
++    status = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
++                            cwd=ROOT, capture_output=True, text=True, check=True).stdout
++    if status:
++        raise ValueError("Execution checkout has tracked changes")
++    if any(version(name) != expected for name, expected in config["runtime_versions"].items()):
++        raise ValueError("Execution environment differs from the frozen package versions")
++    readiness = json.loads((preparation / "freeze_readiness.json").read_text())
++    if (readiness.get("programmatic_checks_passed") is not True
++            or readiness.get("configuration_sha256") != file_sha256(config_path)):
++        raise ValueError("Development checks and rehearsals must pass before test access")
++    for name, expected in readiness["evidence_sha256"].items():
++        if file_sha256(preparation / name) != expected:
++            raise ValueError(f"Freeze evidence hash mismatch: {name}")
++    return config_path, config
++
++
++def execute(preparation, signoff, history_development):
++    config_path, config = verify_freeze(preparation.resolve(), signoff.resolve())
++    # The original full-development release is used only as event history.
++    sampling = json.loads((ROOT / "data/backup_200k/sampling.json").read_text())
++    expected = sampling["source_sha256"]["flights_development_phase_b.parquet"]
++    if file_sha256(history_development) != expected:
++        raise ValueError("Full operational history differs from the sampled source release")
++    final_inputs = ROOT / "data/processed/final_inputs_200k"
++    holdout_manifest = ROOT / "data/manifests/holdout_manifest_G1.json"
++    final = ROOT / "data/processed/final_once"
++    if final_inputs.exists() or final.exists() or holdout_manifest.exists():
++        raise FileExistsError("Preserve existing final preparation/predictions; inspect recovery before proceeding")
++    history = ROOT / "data/processed/flights_development_phase_b.parquet"
++    history.parent.mkdir(parents=True, exist_ok=True)
++    if history.exists():
++        if file_sha256(history) != expected:
++            raise ValueError("Existing development history has a different digest")
++    else:
++        shutil.copyfile(history_development, history)
++    download.RAW = ROOT / "data/raw"
++    download.RAW.mkdir(parents=True, exist_ok=True)
++    names = [f"On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_{m}.zip" for m in (10, 11, 12)]
++    for name in ["airports.csv", *names]:
++        download.fetch((name, download.DOWNLOADS[name]))
++    prepare(download.RAW, final_inputs, holdout=True)
++    build_phase_b_groups(["G1"], history, final_inputs / "flights_holdout.parquet",
++                         final_inputs / HISTORY_CONTEXT_NAME)
++    run(ROOT / "data/backup_200k/manifest_G1.json", config_path, holdout_manifest=holdout_manifest)
++    rebuilt = ROOT / "results/g1_200k/final_scores_rebuilt.csv"
++    rebuild(final, config_path, holdout_manifest, rebuilt)
++    print(f"Completed one final execution; independent metrics: {rebuilt}", flush=True)
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--preparation", type=Path, required=True)
++    parser.add_argument("--signoff", type=Path, required=True)
++    parser.add_argument("--history-development", type=Path, required=True)
++    execute(**vars(parser.parse_args()))
+diff --git a/tools/freeze_audit.py b/tools/freeze_audit.py
+index 2f5714c..1af1b14 100644
+--- a/tools/freeze_audit.py
++++ b/tools/freeze_audit.py
+@@ -46,0 +47,6 @@ def rebuild(folder, config, holdout_manifest, output):
++    if "final_training_rows" in settings and (
++            record["training_rows"] != settings["final_training_rows"]
++            or record["training_ids_sha256"] != settings["final_training_ids_sha256"]):
++        raise ValueError("Final training membership differs from frozen configuration")
++    if record.get("holdout_manifest_sha256") != file_digest(holdout_manifest):
++        raise ValueError("Holdout manifest differs from the final execution receipt")
+@@ -60 +66,8 @@ def rebuild(folder, config, holdout_manifest, output):
+-        frame = pd.read_parquet(folder / f"{model}_{cp}.parquet").sort_index()
++        path = folder / f"{model}_{cp}.parquet"
++        receipt_path = folder / "fit_receipts" / f"{model}_{cp}.json"
++        if receipt_path.exists():
++            receipt = json.loads(receipt_path.read_text())
++            if (receipt["status"] != "predictions_saved" or receipt["prediction_sha256"] != file_digest(path)
++                    or receipt["training_ids_sha256"] != record["training_ids_sha256"]):
++                raise ValueError("Per-fit prediction receipt differs from saved final output")
++        frame = pd.read_parquet(path).sort_index()
+diff --git a/tools/prepare_200k_final.py b/tools/prepare_200k_final.py
+new file mode 100644
+index 0000000..3cb5444
+--- /dev/null
++++ b/tools/prepare_200k_final.py
+@@ -0,0 +1,197 @@
++"""Verify the published fixed 200k G1 experiment, without accessing holdout data.
++
++Preparation is deliberately separate from the full-development freeze gate.
++Saved prediction exports are read-only; all derived evidence uses a new folder.
++"""
++import argparse
++import json
++import platform
++from importlib.metadata import version
++from itertools import product
++from pathlib import Path
++
++import numpy as np
++import pandas as pd
++from sklearn.metrics import average_precision_score, roc_auc_score
++
++from src.aggregate_results import KEY, aggregate
++from src.evaluate import SEEDS, revision
++from src.history import file_sha256
++from src.models_boosting import MODELS
++from src.models_classical import classical_from_recipe, phase_b_roster
++from src.phase_b_boosting import ROUND_SELECTION_POLICY, pipeline
++from src.phase_b_classical import build_fits, id_digest, load_experiment, write_json
++from src.splits import DEVELOPMENT_END, OBSERVED, TEST_END, TEST_START, TIME
++
++ROOT = Path(__file__).resolve().parents[1]
++PACKAGE = ROOT / "data/backup_200k"
++PUBLISHED = ROOT / "results/g1_200k"
++
++
++def verify_package():
++    hashes = {}
++    for line in (PUBLISHED / "SHA256SUMS").read_text().splitlines():
++        expected, name = line.split(maxsplit=1)
++        actual = file_sha256(PACKAGE / name)
++        if actual != expected:
++            raise ValueError(f"200k package checksum mismatch: {name}")
++        hashes[name] = actual
++    inputs, schema, meta = load_experiment(PACKAGE / "manifest_G1.json", "G1", True, None)
++    sampling = json.loads((PACKAGE / "sampling.json").read_text())
++    if (len(meta) != 200000 or not meta.index.is_unique or not
++            (meta[OBSERVED] > meta[TIME] - pd.Timedelta(hours=1)).all()
++            or meta[TIME].dt.month.value_counts().sort_index().tolist() != sampling["sampled_by_month"]):
++        raise ValueError("200k cohort differs from the frozen sampling design")
++    return inputs, schema, meta, hashes
++
++
++def verify_exports(benchmark, output, inputs, schema, meta):
++    classical, boosting = benchmark / "classical", benchmark / "boosting"
++    recipes = json.loads((PUBLISHED / "selected_recipes.json").read_text())
++    boosting_recipes = json.loads((PUBLISHED / "boosting_recipes.json").read_text())
++    for folder, experiment, recipe in [
++        (classical, "classical_experiment.json", "selected_recipes.json"),
++        (boosting, "boosting_experiment.json", "boosting_recipes.json"),
++    ]:
++        if json.loads((folder / "experiment.json").read_text()) != json.loads((PUBLISHED / experiment).read_text()):
++            raise ValueError(f"Saved {folder.name} identity differs from published experiment")
++        if json.loads((folder / recipe).read_text()) != json.loads((PUBLISHED / recipe).read_text()):
++            raise ValueError(f"Saved {folder.name} recipes differ from published recipes")
++        identity = json.loads((folder / "experiment.json").read_text())
++        expected = dict(feature_group="G1", fit_mode="full_fold", pilot=True,
++                        manifest_sha256=inputs.fingerprint, development_sha256=file_sha256(inputs.development),
++                        feature_sha256={str(cp.minutes): file_sha256(cp.path) for cp in inputs.checkpoints},
++                        cohort_ids_sha256=id_digest(meta.index))
++        if any(identity.get(k) != v for k, v in expected.items()):
++            raise ValueError(f"Saved {folder.name} inputs/cohort mismatch")
++    if recipes["seed"] != 42 or recipes["rehearsal_fit_mode"] != "full_fold":
++        raise ValueError("Unexpected seed or selected validation training mode")
++    for minutes in ("360", "60"):
++        selected = recipes["classical_recipes"][minutes]
++        pair = dict(selected["pca_rf"])
++        if pair.pop("variance") != 0.9 or pair != selected["pca_rf_control"]:
++            raise ValueError("PCA and no-PCA controls are not matched")
++        for spec in selected.values():
++            classical_from_recipe(schema, 42, spec)
++        for name, spec in boosting_recipes["models"][minutes].items():
++            if spec["rounds"] != "training_selected":
++                raise ValueError("Unexpected boosting round policy")
++            pipeline(name, schema, 42, spec["parameters"], spec["native"], 10)
++
++    aggregate(classical, boosting / "aggregator_inputs", "g1_backup_200k", output / "validation")
++    master = pd.read_csv(output / "validation/master_results.csv").sort_values(KEY).reset_index(drop=True)
++    published = pd.read_csv(PUBLISHED / "master_results.csv").sort_values(KEY).reset_index(drop=True)
++    pd.testing.assert_frame_equal(master, published, check_like=True, atol=1e-12, rtol=0)
++    expected_keys = set(product((*phase_b_roster(recipes["classical_pair"]), *MODELS), (360, 60), range(1, 5), SEEDS))
++    if len(master) != 240 or set(master[KEY].itertuples(index=False, name=None)) != expected_keys:
++        raise ValueError("Primary validation must have exactly 240 model/checkpoint/fold/seed rows")
++    fits = {(keys["fold"], keys["seed"]): (valid, keys)
++            for _, valid, keys in build_fits(meta, ("full_fold",))["full_fold"]}
++    records = []
++    for row in master.itertuples():
++        valid, fit = fits[row.fold, row.seed]
++        for key in ("train_rows", "validation_rows", "train_ids_sha256", "validation_ids_sha256"):
++            if getattr(row, key) != fit[key]:
++                raise ValueError(f"Validation fit provenance mismatch: {row.model}/{key}")
++        folder = boosting if row.model in MODELS else classical
++        identity = json.loads((folder / "experiment.json").read_text())
++        expected_recipe = (boosting_recipes["models"] if row.model in MODELS else recipes["classical_recipes"])[
++            str(row.checkpoint_minutes)][row.model]
++        if json.loads(row.parameters) != expected_recipe:
++            raise ValueError("Published per-fit recipe differs from selected recipe")
++        path = folder / "predictions" / str(row.checkpoint_minutes) / row.model / f"{row.fold}-{row.seed}.parquet"
++        frame = pd.read_parquet(path).set_index("flight_id", verify_integrity=True)
++        expected = meta.iloc[valid]
++        if not frame.index.equals(expected.index):
++            raise ValueError(f"Saved prediction IDs differ: {path}")
++        np.testing.assert_array_equal(frame.LATE, expected.LATE)
++        pd.testing.assert_series_equal(frame.day, expected[TIME].dt.floor("D"), check_names=False)
++        for key, value in dict(model=row.model, checkpoint_minutes=row.checkpoint_minutes, fold=row.fold,
++                               seed=row.seed, fit_mode="full_fold", feature_group="G1", run_id=identity["run_id"]).items():
++            if not frame[key].eq(value).all():
++                raise ValueError(f"Saved prediction identity mismatch: {key}")
++        p = frame.probability.to_numpy()
++        if not np.isfinite(p).all() or ((p < 0) | (p > 1)).any():
++            raise ValueError("Invalid saved validation probabilities")
++        np.testing.assert_allclose([average_precision_score(expected.LATE, p), roc_auc_score(expected.LATE, p)],
++                                   [row.pr_auc, row.roc_auc], atol=1e-12, rtol=0)
++        records.append(dict(model=row.model, checkpoint_minutes=row.checkpoint_minutes, fold=row.fold,
++                            seed=row.seed, rows=len(frame), sha256=file_sha256(path), path=str(path),
++                            validation_ids_sha256=fit["validation_ids_sha256"]))
++    pd.DataFrame(records).to_csv(output / "validation_prediction_index.csv", index=False)
++    return recipes, boosting_recipes
++
++
++def prepare(benchmark, output):
++    if output.exists():
++        raise FileExistsError("Preserve existing preparation evidence; choose a new output folder")
++    inputs, schema, meta, hashes = verify_package()
++    output.mkdir(parents=True)
++    recipes, boosting = verify_exports(benchmark, output, inputs, schema, meta)
++    eligible = (meta[OBSERVED] < DEVELOPMENT_END) & (meta[OBSERVED] > meta[TIME] - pd.Timedelta(hours=1))
++    config = {**recipes, "models": boosting["models"], "frozen_revision": revision(),
++              "experiment": "fixed_200k_G1_full_holdout", "cohort_rows": len(meta),
++              "cohort_ids_sha256": id_digest(meta.index), "final_training_rows": int(eligible.sum()),
++              "final_training_ids_sha256": id_digest(meta.index[eligible]),
++              "development_inputs": dict(manifest_sha256=inputs.fingerprint,
++                  development_sha256=file_sha256(inputs.development),
++                  feature_sha256={str(cp.minutes): file_sha256(cp.path) for cp in inputs.checkpoints}),
++              "boosting_round_selection": ROUND_SELECTION_POLICY,
++              "test_bounds_utc": [str(TEST_START), str(TEST_END)],
++              "test_eligibility": "actual_departure_utc > scheduled_departure_utc - 1 hour",
++              "classification_threshold": 0.5,
++              "runtime_environment": dict(OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", VECLIB_MAXIMUM_THREADS="1"),
++              "runtime_versions": {name: version(name) for name in (
++                  "numpy", "pandas", "scipy", "scikit-learn", "pyarrow", "xgboost", "lightgbm", "catboost", "tzdata")},
++              "configuration_source_sha256": {name: file_sha256(PUBLISHED / name) for name in (
++                  "classical_experiment.json", "boosting_experiment.json", "selected_recipes.json", "boosting_recipes.json")}}
++    write_json(output / "frozen_config.json", config)
++    receipt = dict(status="development_verified_awaiting_rehearsals_and_team_freeze", test_accessed=False,
++                   cohort_rows=len(meta), training_rows=int(eligible.sum()), validation_rows=240,
++                   prediction_files=240, package_sha256=hashes,
++                   configuration_sha256=file_sha256(output / "frozen_config.json"),
++                   revision=revision(), benchmark=str(benchmark.resolve()),
++                   python=platform.python_version(), platform=platform.platform(),
++                   versions={name: version(name) for name in ("numpy", "pandas", "scipy", "scikit-learn", "pyarrow",
++                                                              "xgboost", "lightgbm", "catboost", "tzdata")})
++    write_json(output / "verification.json", receipt)
++    print(json.dumps(receipt, indent=2), flush=True)
++
++
++def compare(benchmark, rehearsal, output):
++    """Compare all 20 October exports with the saved seed-42 selected fits."""
++    records = []
++    for path in sorted(rehearsal.glob("*.parquet")):
++        name, minutes = path.stem.rsplit("_", 1)
++        folder = benchmark / ("boosting" if name in MODELS else "classical")
++        saved = pd.read_parquet(folder / "predictions" / minutes / name / "4-42.parquet").set_index("flight_id").sort_index()
++        actual = pd.read_parquet(path).sort_index()
++        if not actual.index.is_unique or not actual.index.equals(saved.index):
++            raise ValueError("October rehearsal IDs differ from saved selected exports")
++        np.testing.assert_array_equal(actual.LATE, saved.LATE)
++        np.testing.assert_allclose(actual.probability, saved.probability, rtol=1e-8, atol=1e-10)
++        max_error = float(np.max(np.abs(actual.probability - saved.probability)))
++        metrics = {}
++        for metric, compute in [("roc_auc", roc_auc_score), ("pr_auc", average_precision_score)]:
++            a, b = compute(actual.LATE, actual.probability), compute(saved.LATE, saved.probability)
++            np.testing.assert_allclose(a, b, rtol=0, atol=1e-10)
++            metrics[metric] = a
++        records.append(dict(model=name, checkpoint_minutes=int(minutes), rows=len(actual),
++                            max_probability_absolute_error=max_error, **metrics))
++    expected = set(product((*phase_b_roster("random_forest"), *MODELS), (360, 60)))
++    if {(r["model"], r["checkpoint_minutes"]) for r in records} != expected or len(records) != 20:
++        raise ValueError("October rehearsal requires all 20 primary combinations")
++    pd.DataFrame(records).to_csv(output, index=False, mode="x")
++    print(f"Verified all {len(records)} October prediction files against selected exports", flush=True)
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--benchmark", type=Path, required=True)
++    parser.add_argument("--output", type=Path, required=True)
++    parser.add_argument("--compare-rehearsal", type=Path)
++    options = parser.parse_args()
++    if options.compare_rehearsal:
++        compare(options.benchmark, options.compare_rehearsal, options.output)
++    else:
++        prepare(options.benchmark, options.output)

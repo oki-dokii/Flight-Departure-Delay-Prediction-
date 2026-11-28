@@ -1,9 +1,9 @@
 Flight Departure Delay Prediction
 Phase B team report; P2 audit and analysis contribution
-November 28, 2026
-Evidence labels and freeze. Pilot marks sampled development experiments. F ull-development vali-
-dation marks the complete development cohort and its eligible forward-validation folds; descriptive statistics
-are not model scores. Held-out test is closed, with all score cells blank. Dates, checkpoint definitions, units,
+November 29, 2026
+Evidence labels and freeze. Pilotmarks sampled development experiments.F ull-development vali-
+dationmarks the complete development cohort and its eligible forward-validation folds; descriptive statistics
+are not model scores.Held-out testis closed, with all score cells blank. Dates, checkpoint definitions, units,
 thresholds and audit metadata are protocol details rather than performance estimates. This update uses
 committed tables and figures only; it performs no training and does not open holdout files.
 1 Problem and checkpoints
@@ -11,18 +11,18 @@ The target is LATE = 1 when gate departure occurs at least 15 minutes after its 
 Takeoff delay is a different outcome. We predict at 360 minutes (six hours) and 60 minutes (one hour) before
 scheduled UTC gate departure. Every input must be available at or before that flight’s checkpoint; ambiguous
 availability is blocked. Both horizons use the same eligible flights still awaiting departure at the one-hour
-checkpoint. The repository is https://github.com/oki-dokii/Flight-Departure-Delay-Prediction- .
+checkpoint. The repository ishttps://github.com/oki-dokii/Flight-Departure-Delay-Prediction-.
 2 Dataset and EDA
-F ull-development validation (descriptive). The source is the BTS Reporting Carrier On-Time Perfor-
+F ull-development validation (descriptive).The source is the BTS Reporting Carrier On-Time Perfor-
 mance table: monthly electronically reported domestic nonstop flight operations of reporting carriers. The
 recorded BTS source is public US government data; the airport coordinate metadata from the pinned OurAir-
-ports snapshot is public domain under the terms referenced in DATA_SOURCES.md. Source archive receipts
-in data/download_manifest.json record URLs, hashes and download dates (the reference collection was
+ports snapshot is public domain under the terms referenced inDATA SOURCES.md. Source archive receipts
+indata/download manifest.jsonrecord URLs, hashes and download dates (the reference collection was
 November 21, 2026). Release download dates are distinct from collection dates. P3 has supplied weather
 code, manifests and provenance metadata; P2 has reviewed units and public-domain terms. Checkpoint
 availability, missingness semantics, two station identities remain pending.
 The analyzed Phase A development file contains 5,749,041 flights with late fraction 21.3831%. Its size
-is 265,113,328 bytes and its verified SHA-256 is recorded in reports/tables/p2_evidence.json. This is
+is 265,113,328 bytes and its verified SHA-256 is recorded inreports/tables/p2 evidence.json. This is
 the original unmasked Phase A file, not P1’s separately published arrival-masked Phase B asset. We use no
 arrival predictor in the P2 pilot analyses. The common eligible population contains 5,749,040 targets; one
 departure exactly one hour early is excluded by the frozen split function. Its event can remain in history for
@@ -39,19 +39,19 @@ Carrier 5,749,041 14.01 27.02
 Top-volume origins 2,983,250 15.37 28.59
 Top-volume routes 155,569 7.56 30.81
 Full-development validation (descriptive): source tables are:
-hour.csv, Reporting_Airline.csv, Origin.csv and route.csv. Origin/route displays are volume-selected
+hour.csv,Reporting Airline.csv,Origin.csvandroute.csv. Origin/route displays are volume-selected
 subsets; their extrema do not describe all airports/routes. The tail-missingness table contains only the non-
 missing category, covering 5,749,041 flights. This describes retrospective completeness, not aircraft assign-
 ment availability at either checkpoint.
 3 Cleaning and UTC handling
-F ull-development validation (audit). P1 owns cleaning and UTC facts. The documented pipeline
+F ull-development validation (audit).P1 owns cleaning and UTC facts. The documented pipeline
 removes exact duplicates, cancellations or unknown cancellation status, unmatched origin zones and unusable
 departure fields; it retains diverted flights with usable departures and preserves missing tails explicitly.
 It interprets BTS local FlightDate and HHMM using the origin zone, treating 2400 as next midnight.
 TimezoneFinder 6.5.9 and tzdata 2025.2 are pinned. DepDelay supplies elapsed time to reconstruct actual
 departure and the published actual local clock is checked separately. Equality of reconstructed UTC delay
 with DepDelay is partly by construction, not independent validation.
-A-SCHED assumes schedule timestamps are correct and known at T. A computation over development
+A-SCHEDassumes schedule timestamps are correct and known at T. A computation over development
 local scheduled clocks finds zero ambiguous fall-back rows; the conservative union of US-origin timezone
 ambiguity sets is empty. Thus the outcome-assisted branch cannot choose between distinct schedule instants
 for these development rows. The assumption does not validate retrospective schedule versioning or the
@@ -64,9 +64,9 @@ opened.
 4 Split design and evaluation
 Four expanding training windows validate on July, August, September and October. Both scheduled and
 observed training departures must precede the cutoff one day before validation begins. All selection uses
-get_folds() positional indices with .iloc. Preprocessing is fitted within the training draw. Development
+get folds()positional indices with.iloc. Preprocessing is fitted within the training draw. Development
 uses scheduled UTC times in [2025-01-01, 2025-10-31); the following 48 hours are excluded. The closed test
-begins 2025-11-02 00:00 UTC . Its count and metrics are pending P1’s single final run after freeze.
+begins2025-11-02 00:00 UTC. Its count and metrics are pending P1’s single final run after freeze.
 Seeds 42, 73 and 101 vary common month-stratified training draws (about 90% of available training
 flights, capped at about 500,000). Validation retains all eligible rows in the declared cohort. PR-AUC
 means average precision and is the selection metric; ROC-AUC is reported alongside it. The harness reports
@@ -74,7 +74,7 @@ population standard deviation (ddof=0) across four folds times three seeds. That
 reflects fold drift, so P2 also exports within-fold between-seed spread. Pilot and full-population results are
 kept explicitly separate.
 5 Column audit
-F ull-development validation (schema audit; weather station counts are static metadata). The
+F ull-development validation (schema audit; weather station counts are static metadata).The
 source CSV contains exactly one row per source Parquet field and is validated for exact schema equality.
 The separate derived feature registry records group, source lineage, transformation, checkpoint availabil-
 ity, available-at rule, named assumption, approval and leak risk. Unknown fields, duplicate/missing rows
@@ -85,21 +85,21 @@ causes) are forbidden predictors. Conditional source schedule timestamps can sup
 transformations under A-SCHED. A-HISTORY explicitly assumes other flights’ gate departures and labels
 are available from an operational feed by event time, with events no later than T and the target excluded.
 Counts describe retained usable departure history, not all scheduled airport demand.
-D1 restricts tail-derived features to exploratory G3. They are registered as pending G3 ablation inputs,
+D1restricts tail-derived features to exploratory G3. They are registered as pending G3 ablation inputs,
 requiring written P1/P3 approval that schedules, assignment and prior-leg arrival are available from an
 operational feed at T, plus continuity checks. P3 released the full matrices and documented the retrospective
 tail-assignment assumption.
 5.1 Weather audit update, November 25, 2026
 P2 reviewed P3 revision 065c2a1 and P4 revision 0c41969 without changing teammates’ feature/model code.
 All six weather predictors remain pending at both checkpoints. P3 subsequently published the canonical
-weather_missing indicator and regenerated the feature hashes.
+weather missingindicator and regenerated the feature hashes.
 Candidate Unit / review finding
-wx_temp_c Celsius from Fahrenheit, (F − 32)5/9
-wx_wind_speed_kt Knots
-wx_wind_gust_kt Knots; missing-to-zero rule needs evidence
-wx_visibility_mi Miles
-wx_precip_1h_mm Inches ×25.4; missing does not prove dry
-weather_missing Absent/unmapped/stale report, not variable completeness
+wx temp cCelsius from Fahrenheit, (F−32)5/9
+wx wind speed ktKnots
+wx wind gust ktKnots; missing-to-zero rule needs evidence
+wx visibility miMiles
+wx precip 1h mmInches×25.4; missing does not prove dry
+weather missingAbsent/unmapped/stale report, not variable completeness
 The static map has 349 distinct origin/station pairs; 347 match one current IEM catalog station within a
 declared 5 km review threshold. PBI and PPG are unresolved. These are location checks, not development
 weather coverage or proof of 2025 sensor history. Units and missing-value semantics were checked against the
@@ -113,55 +113,55 @@ are recorded separately from the unchanged source-Parquet schema audit.
 6 Feature engineering
 6.1 Prediction Checkpoints and Full-Scale Feature Architecture
 The departure delay prediction task is framed as a binary classification problem: predicting whether a
-scheduled commercial domestic flight will depart its origin gate with a delay ≥ 15 minutes (LATE = 1 ) or
-< 15 minutes (LATE = 0), based on reconstructed UTC gate departure timestamps (OBSER VED − TIME).
+scheduled commercial domestic flight will depart its origin gate with a delay≥15 minutes (LATE = 1) or
+<15 minutes (LATE = 0), based on reconstructed UTC gate departure timestamps (OBSER VED−TIME).
 Features are computed strictly relative to two pre-departure prediction checkpoints:
-1. Strategic Dispatch Horizon ( T = 360 min / 6h): Models early-day dispatch planning and baseline
+1.Strategic Dispatch Horizon (T= 360min /6h):Models early-day dispatch planning and baseline
 weather regimes before surface queues build.
-2. T actical Gate Horizon ( T = 60 min / 1h): Models gate operations, recent surface weather obser-
+2.T actical Gate Horizon (T= 60min /1h):Models gate operations, recent surface weather obser-
 vations, 3-hour origin departure congestion, and inbound aircraft arrival status.
 The feature matrices retain the original development row order. The cutoff check covered all 5,749,041
 flights at each horizon. It found one flight whose own departure had to be excluded from its one-hour
 congestion history. That flight also fails the common target eligibility rule because it had already departed.
 6.2 Anti-Leakage Safeguards and Weather Integration
-The feature pipeline ( src/features.py and src/weather.py) enforces four protocol guarantees:
-• Strict Cutoff Rule: No event timestamped after cutoff T = TIME − ∆T enters computation.
-• T arget Self-Exclusion: Origin airport 3-hour congestion ( origin_departures_3h,
-origin_late_rate_3h) excludes the target flight itself when present in the history pool, even if it
+The feature pipeline (src/features.pyandsrc/weather.py) enforces four protocol guarantees:
+•Strict Cutoff Rule:No event timestamped after cutoff T = TIME−∆Tenters computation.
+•T arget Self-Exclusion:Origin airport 3-hour congestion (origin departures 3h,
+origin late rate 3h) excludes the target flight itself when present in the history pool, even if it
 pushed back early. Cancellation rates are excluded because BTS records do not timestamp when
 cancellations were announced.
-• Hourly Surface W eather Join (Decision D2): Routine METAR and SPECI observations
+•Hourly Surface W eather Join (Decision D2):Routine METAR and SPECI observations
 (3,826,099 records covering 347/349 origin airports, Jan 2025–Jan 2026) were retrieved from the
 public-domain Iowa Environmental Mesonet (IEM) ASOS archive and joined via strict backward
-merge_asof (obs_time_utc ≤ cutoffT ). Observations older than 6h or from unmapped stations
-trigger weather_missing = 1 without silent imputation.
-• Decision D1 Quarantine (T ail-Chain F eatures): Because BTS reports retrospective final tail
+merge asof(obs time utc≤cutoff T ). Observations older than 6h or from unmapped stations trigger
+weather missing= 1 without silent imputation.
+•Decision D1 Quarantine (T ail-Chain F eatures):Because BTS reports retrospective final tail
 numbers rather than live dispatch assignments, inbound aircraft features are excluded from the
-primary set ( G1) and isolated in G3 as an ablation under the operational-feed assumption.
+primary set (G1) and isolated inG3as an ablation under the operational-feed assumption.
 6.3 Feature-Group Ablation Analysis
-F ull-development validation. G0 is the schedule baseline and G1 is the primary benchmark. G2 and
+F ull-development validation.G0 is the schedule baseline and G1 is the primary benchmark. G2 and
 G3 are exploratory. Weather observations have measurement timestamps, but the archive does not establish
 when operators received the reports. The tail-chain comparison additionally assumes that operators knew
 the aircraft assignment at the checkpoint. To quantify how much predictive signal each information source
-contributes across horizons, we evaluated four nested feature groups ( G0: schedule/route; G1: + 3h origin
-congestion; G2: + origin surface weather; G3: + inbound tail chain) using a fixed LightGBM pipeline
-at feature-code revision c9f5560 across all 4 rolling validation folds and 3 seeds ( 42, 73, 101). Spreads are
+contributes across horizons, we evaluated four nested feature groups (G0: schedule/route;G1: + 3h origin
+congestion;G2: + origin surface weather;G3: + inbound tail chain) using a fixed LightGBM pipeline
+at feature-code revisionc9f5560across all 4 rolling validation folds and 3 seeds (42,73,101). Spreads are
 reported as population standard deviation (ddof = 0) matching the project evaluation harness.
-Table 1: Full-development validation of feature groups (LightGBM, revision c9f5560, mean ± population
-std (ddof = 0) across 4 folds × 3 seeds).
+Table 1: Full-development validation of feature groups (LightGBM, revisionc9f5560, mean±population
+std (ddof = 0) across 4 folds×3 seeds).
 Group Checkpoint V al PR-AUC V al ROC-AUC
-G0: Schedule & Route 360 min (6h) 0.366 ± 0.067 0 .688 ± 0.010
-G0: Schedule & Route 60 min (1h) 0.366 ± 0.067 0 .688 ± 0.010
-G1: + Origin Congestion (3h) 360 min (6h) 0.381 ± 0.069 0 .693 ± 0.010
-G1: + Origin Congestion (3h) 60 min (1h) 0.415 ± 0.066 0 .705 ± 0.009
-G2: + Surface Weather (D2) 360 min (6h) 0.381 ± 0.070 0 .693 ± 0.011
-G2: + Surface Weather (D2) 60 min (1h) 0.417 ± 0.067 0 .706 ± 0.010
-G3: + Tail Chain (D1 ablation) 360 min (6h) 0.381 ± 0.069 0 .695 ± 0.011
-G3: + Tail Chain (D1 ablation) 60 min (1h) 0.542 ± 0.060 0 .793 ± 0.006
-At T = 6h, origin congestion provides a modest +0.014 PR-AUC gain over schedule alone, while weather
-and inbound rotation add negligible signal ( < 0.001). At T = 1 h, recent origin congestion adds +0.049
-PR-AUC ( 0.366 → 0.415) and surface weather adds +0.002 PR-AUC ( 0.415 → 0.417). Under the Decision
-D1 operational-feed assumption ( G3), inbound aircraft continuity yields a +0.125 PR-AUC jump ( 0.417 →
+G0: Schedule & Route 360 min (6h) 0.366±0.067 0.688±0.010
+G0: Schedule & Route 60 min (1h) 0.366±0.067 0.688±0.010
+G1: + Origin Congestion (3h) 360 min (6h) 0.381±0.069 0.693±0.010
+G1: + Origin Congestion (3h) 60 min (1h) 0.415±0.066 0.705±0.009
+G2: + Surface Weather (D2) 360 min (6h) 0.381±0.070 0.693±0.011
+G2: + Surface Weather (D2) 60 min (1h) 0.417±0.067 0.706±0.010
+G3: + Tail Chain (D1 ablation) 360 min (6h) 0.381±0.069 0.695±0.011
+G3: + Tail Chain (D1 ablation) 60 min (1h) 0.542±0.060 0.793±0.006
+AtT= 6h, origin congestion provides a modest +0.014 PR-AUC gain over schedule alone, while weather
+and inbound rotation add negligible signal (<0.001). AtT= 1h, recent origin congestion adds +0.049
+PR-AUC (0.366→0.415) and surface weather adds +0.002 PR-AUC (0.415→0.417). Under the Decision
+D1 operational-feed assumption (G3), inbound aircraft continuity yields a +0.125 PR-AUC jump (0.417→
 0.542, ROC-AUC 0.793), showing the largest measured increase among the groups under the retrospective
 assignment assumption. These differences compare a fixed booster on matched folds and seeds. The larger
 one-hour gain is consistent with recent departures giving a more current picture of congestion. The G3 gain
@@ -176,24 +176,24 @@ checkpoints.
 candidate was scored on the eligible validation rows for its fold. Mean average precision (AP) ranked
 candidates, followed by mean ROC-AUC and then candidate order for ties. Completed full-fold refits used
 all eligible training rows for that fold. Screening and full-fold refits used the same validation windows.
-Decision tree. The unpruned grid crossed maximum depths of 3, 6, 12, and unbounded with minimum
+Decision tree.The unpruned grid crossed maximum depths of 3, 6, 12, and unbounded with minimum
 leaf sizes of 10, 50, and 200. For each of the two leading structures, the search retained the unpruned score
-at α = 0 and evaluated 10−6, 10−5, 10−4, and 10−3, plus the 25th, 50th, and 75th percentiles of the positive
+atα= 0 and evaluated 10 −6, 10−5, 10−4, and 10−3, plus the 25th, 50th, and 75th percentiles of the positive
 pruning alphas below the final path endpoint. The supplemental values came from that structure’s first-fold
-training draw at seed 42. Cost-complexity pruning penalizes leaf count. Increasing α favors smaller subtrees.
-Random forest. The initial 64-tree grid crossed depths of 12, 24, and unbounded with minimum leaf sizes
+training draw at seed 42. Cost-complexity pruning penalizes leaf count. Increasingαfavors smaller subtrees.
+Random forest.The initial 64-tree grid crossed depths of 12, 24, and unbounded with minimum leaf sizes
 of 10 and 50, using square-root feature sampling. The next stage compared square-root and 30% feature
 sampling for the two leading structures. The leading configuration then received 128- and 256-tree trials.
-The G0 search used unweighted fitting. Frozen classical benchmark .
-PCA and matched controls. Each matched logistic or forest pair shared fold-local imputation, numeric
+The G0 search used unweighted fitting. Frozen classical benchmark.
+PCA and matched controls.Each matched logistic or forest pair shared fold-local imputation, numeric
 scaling, and one-hot encoding. Centered PCA used the eigendecomposition of the training covariance. For
 each fit, it retained the smallest component prefix reaching either 90% or 95% cumulative explained variance.
 Each PCA arm and its own no-PCA control shared classifier settings, training and validation rows, folds, and
 seeds. The matched forest control used the same numeric scaling as the forest PCA arm. P4 preprocessing
-and model factories .
+and model factories.
 7.2 Full-development validation — G0 tree tuning
 At six hours, the selected tuning configuration used unbounded depth, 200 minimum samples per leaf, and
-α ≈ 6.66 × 10−6. At the selected depth and leaf size, pruning increased mean validation PR-AUC from
+α≈6.66×10 −6. At the selected depth and leaf size, pruning increased mean validation PR-AUC from
 0.3530 to 0.3540 and reduced average tree size from 1,896 to 457 leaves on the tuning draws. The October
 tuning fit at seed 42 was scored for permutation importance on 3,999 stratified validation flights. Over five
 repetitions, shuffling the cosine of scheduled UTC hour and shuffling carrier reduced average precision by
@@ -289,10 +289,10 @@ Figure 4: Full-development validation, G0 full-fold refits. Tree permutation imp
 7.4 Full-development validation — G0 forest and logistic tuning
 At six hours, the leading forest tuning candidate used 256 trees, unbounded depth, a minimum leaf size of
 10, and square-root feature sampling. Mean validation PR-AUC was 0.3796 and ROC-AUC was 0.7013. The
-matched forest search selected the 90% variance policy, with PR-AUC 0.3657 and paired changes of −0.0138
-PR-AUC and −0.0104 ROC-AUC. The matched logistic search selected 95% variance and scored PR-AUC
-0.3499, compared with 0.3458 at 90% and 0.3540 for the control. The paired 95% changes were −0.0041
-PR-AUC and −0.0029 ROC-AUC. Full-fold refits of the non-PCA logistic control reached mean PR-AUC
+matched forest search selected the 90% variance policy, with PR-AUC 0.3657 and paired changes of−0.0138
+PR-AUC and−0.0104 ROC-AUC. The matched logistic search selected 95% variance and scored PR-AUC
+0.3499, compared with 0.3458 at 90% and 0.3540 for the control. The paired 95% changes were−0.0041
+PR-AUC and−0.0029 ROC-AUC. Full-fold refits of the non-PCA logistic control reached mean PR-AUC
 0.3549, ROC-AUC 0.6860, and Brier 0.1620 at both checkpoints. The full-fold PCA scores are pending.
 64 128 256
 Number of trees
@@ -315,7 +315,7 @@ G0 random forest finalist at 6h
 Figure 5: Full-development validation, G0 tuning at six hours. Forest finalist scores and mean fit and scoring
 time.
 7.5 Full-development validation — G1 six-hour tree tuning
-The leading six-hour tuning trial used unbounded depth, a minimum leaf size of 200, and α ≈ 7.15 × 10−6.
+The leading six-hour tuning trial used unbounded depth, a minimum leaf size of 200, andα≈7.15×10 −6.
 Pruning increased mean validation PR-AUC from 0.3649 to 0.3667 and reduced mean tree size from 1,901
 to 470 leaves on the training draws.
 3 6 12 Unbounded
@@ -368,8 +368,8 @@ Figure 6: Full-development validation, G1 tuning at six hours. Tree depth, pruni
 first-fold training pruning path.
 7.6 Full-development validation — G1 matched logistic tuning
 The 95% PCA policy ranked first among the logistic PCA targets at both horizons. It changed mean
-validation PR-AUC by −0.0034 at six hours and −0.0023 at one hour, with corresponding ROC-AUC
-changes of −0.0033 and −0.0020 against the matched control. These results use the stratified training draws
+validation PR-AUC by−0.0034 at six hours and−0.0023 at one hour, with corresponding ROC-AUC
+changes of−0.0033 and−0.0020 against the matched control. These results use the stratified training draws
 across all four folds and three seeds.
 7.7 Full-development validation — PCA on the tuning draws
 At seed 42, both the July and October training draws reached the 90% and 95% variance targets at 50 and
@@ -379,7 +379,7 @@ and 4.30% for G1.
 7.8 Full-development validation — G1 screening only
 At the one-hour checkpoint, the unpruned G1 decision tree with maximum depth 12 and a minimum leaf
 size of 50 led the completed initial structures with mean AP 0.3981. The candidate used sampled training
-draws. Final G1 selection and full-fold refit evidence remain pending. Pinned G1 screening scores .
+draws. Final G1 selection and full-fold refit evidence remain pending. Pinned G1 screening scores.
 7.9 Pilot — classical comparison
 The 20,000-flight paired development pilot compared schedule and calendar predictors (G0) with the addi-
 tion of backward-looking origin congestion (G1). Each search used the four July–October folds and three
@@ -418,20 +418,20 @@ and reached PR-AUC 0.379 and ROC-AUC 0.694 at both checkpoints.
 Centered PCA was fitted inside each training pipeline after imputation, scaling the numeric block, and
 one-hot encoding. We compared 90% and 95% explained-variance targets with matching Random Forest
 and logistic controls. In G0, the selected 90% PCA policy retained 50 components in each completed pilot
-refit. It changed mean PR-AUC by −0.023 for the matched forest and +0.011 for logistic regression. The
+refit. It changed mean PR-AUC by−0.023 for the matched forest and +0.011 for logistic regression. The
 representative loadings are expressed in each fitted encoded basis. The G1 matched forest pair uses a common
 64-tree cap in both arms to bound the cost of fitting dense projections.
 6 hours 1 hour
 G1 model ROC-AUC PR-AUC ROC-AUC PR-AUC
-Majority 0.500 ± 0.000 0 .218 ± 0.051 0 .500 ± 0.000 0 .218 ± 0.051
-Decision Tree 0.671 ± 0.008 0 .352 ± 0.054 0 .685 ± 0.007 0 .382 ± 0.057
-Random Forest 0.699 ± 0.009 0 .394 ± 0.062 0 .706 ± 0.007 0 .424 ± 0.064
-Matched RF control 0.698 ± 0.010 0 .392 ± 0.062 0 .703 ± 0.008 0 .420 ± 0.066
-Matched RF with PCA 0.689 ± 0.006 0 .368 ± 0.070 0 .700 ± 0.007 0 .407 ± 0.057
+Majority 0.500±0.000 0.218±0.051 0.500±0.000 0.218±0.051
+Decision Tree 0.671±0.008 0.352±0.054 0.685±0.007 0.382±0.057
+Random Forest 0.699±0.009 0.394±0.062 0.706±0.007 0.424±0.064
+Matched RF control 0.698±0.010 0.392±0.062 0.703±0.008 0.420±0.066
+Matched RF with PCA 0.689±0.006 0.368±0.070 0.700±0.007 0.407±0.057
 At 6h, the selected pruning penalty was about 0.000148. It removed about 116 leaves on average relative
 to the unpruned tree at the same depth and minimum leaf size and improved sampled-search PR-AUC from
 0.339 to 0.342. The G1 forest selected 256 trees at both checkpoints with mean fit and scoring times of 3.39
-and 2.73 seconds. The matched 90% PCA fits retained 41 components and changed PR-AUC by −0.024 and
+and 2.73 seconds. The matched 90% PCA fits retained 41 components and changed PR-AUC by−0.024 and
 −0.013 for the forest and by +0.016 and +0.011 for logistic regression at 6h and 1h. The October G1 fit
 had 279 encoded columns at 4.3% density. Distance and scheduled duration had the largest first-component
 loadings.
@@ -439,7 +439,7 @@ Permutation importance for the selected G1 tree ranked scheduled UTC hour cosine
 recent origin late-departure rate first at 1h. The representative October 1h tree used a root threshold of
 0.2235 on recent origin late rate. Its two training child nodes had late rates of 15.9% and 38.9%.
 8 Boosting models
-Pilot (P5 selected configurations). The development pilot used 20,000 flights at checkpoints six hours
+Pilot (P5 selected configurations).The development pilot used 20,000 flights at checkpoints six hours
 and one hour before departure. We compared five boosting families on the same four chronological folds
 and three training seeds. Each fit chose its iteration count on the trailing fourteen calendar dates inside the
 training draw, with a one-day gap, before refitting on the outer training draw. We selected the highest mean
@@ -686,7 +686,7 @@ use the same targets and retain congestion histories from the full source. Each 
 population standard deviation across four folds and three training seeds. The table covers 240 validation
 outputs. LightGBM led at both checkpoints. All nine non-baseline configurations improved in mean average
 precision at one hour. Month-proportional sampling made repeated fits feasible while retaining the monthly
-traﬀic mix. We sampled prediction targets once and kept their feature values from the published full-
+traffic mix. We sampled prediction targets once and kept their feature values from the published full-
 development feature release. For each of the 200,000 IDs at each horizon, both the three-hour departure
 count and the late fraction matched the source matrix exactly. Mean departure counts in the full and
 sampled matrices were 37.986 and 38.054 at six hours, and 53.558 and 53.637 at one hour.
@@ -696,24 +696,39 @@ targets for each seed within a fold. The reported spread measures variation cond
 For selected LightGBM, the three seeds gave identical AP to reported precision within each month. Its
 AP spread therefore reflects differences between months. Sensitivity to drawing a different cohort remains
 unmeasured.
-The subset ran at c548988 and the full-scale queue at 4780bd7. The model, split and feature code and
-G1 predictor manifests match between those revisions. The training populations differ, and each experiment
-selects its own fitted settings. Subject to acceptance of the sampling design, the final policy is to refit on the
-eligible members of the fixed 200,000-flight cohort, construct congestion from full available history at each
-checkpoint, and score the entire eligible November–December holdout once after freeze. Test access remains
-pending.
+The subset ran atc548988and the full-scale queue at4780bd7. Those revisions share model, split and
+feature code, but use different training populations and select settings independently. The primary final
+policy now fixes the existing 200,000-flight cohort. Its final refit contains 199,983 members: 17 observed
+departures miss the original October 31 label cutoff. The candidate execution revisiona165c27preserves
+the selected recipes, matched PCA forest control and seed 42, and records training-only boosting-round
+selection. The test interval remains [2025-11-02, 2026-01-02) UTC; its eligible count and scores remain
+unknown until authorized execution.
+The 48-hour gap excludes training and evaluation targets while allowing observable departures as histori-
+cal events. Final preparation reconstructs UTC timestamps with the common cleaner and supplies a separate
+gap-context artifact. G1 counts same-origin actual departures in the closed interval [T−3h, T], including
+both boundaries, excluding the target by flight ID, and using a historical label only after departure. Gap
+rows never enter model fitting or metrics. All 240 saved primary validation exports have been independently
+checked against cohort identities, labels, recipes and reproduced scores. Team final-model freeze approval
+and authorization to open the reserved holdout remain outstanding; no held-out evaluation is reported here.
+Development-only rehearsal reproduced all 20 October seed-42 exports, with exact target IDs and labels
+and maximum probability difference 1.11×10 −16. Capacity rehearsal fitted all 20 configurations on the
+intended 199,983 rows, scored 39,831 development targets, and recorded process peak memory of about
+660 MiB on the eight-core, 8 GiB Mac. All ten boosting checkpoint fits selected 60 rounds using only the
+predeclared trailing-development procedure. Recomputing all 12 G1 predictors for the fixed cohort at both
+horizons from 5,749,041 development history rows found zero mismatched targets. All 88 regression tests
+passed. These are preparation checks, not held-out scores.
 6 hours 1 hour
 Model ROC-AUC AP ROC-AUC AP
-AdaBoost 0.667 ± 0.014 0.339 ± 0.067 0.684 ± 0.013 0.377 ± 0.068
-CatBoost 0.684 ± 0.015 0.367 ± 0.070 0.697 ± 0.013 0.401 ± 0.070
-Decision Tree 0.673 ± 0.016 0.348 ± 0.071 0.687 ± 0.014 0.388 ± 0.074
-Gradient Boosting 0.678 ± 0.016 0.354 ± 0.070 0.690 ± 0.014 0.392 ± 0.071
-LightGBM 0.696 ± 0.014 0.378 ± 0.074 0.708 ± 0.014 0.416 ± 0.074
-Majority 0.500 ± 0.000 0.217 ± 0.045 0.500 ± 0.000 0.217 ± 0.045
-PCA + Random Forest 0.686 ± 0.014 0.364 ± 0.075 0.703 ± 0.013 0.407 ± 0.076
-Matched no-PCA forest 0.695 ± 0.014 0.377 ± 0.073 0.706 ± 0.014 0.412 ± 0.075
-Random Forest 0.695 ± 0.014 0.377 ± 0.073 0.706 ± 0.014 0.412 ± 0.075
-XGBoost 0.687 ± 0.015 0.369 ± 0.073 0.700 ± 0.014 0.405 ± 0.073
+AdaBoost 0.667±0.014 0.339±0.067 0.684±0.013 0.377±0.068
+CatBoost 0.684±0.015 0.367±0.070 0.697±0.013 0.401±0.070
+Decision Tree 0.673±0.016 0.348±0.071 0.687±0.014 0.388±0.074
+Gradient Boosting 0.678±0.016 0.354±0.070 0.690±0.014 0.392±0.071
+LightGBM 0.696±0.014 0.378±0.074 0.708±0.014 0.416±0.074
+Majority 0.500±0.000 0.217±0.045 0.500±0.000 0.217±0.045
+PCA + Random Forest 0.686±0.014 0.364±0.075 0.703±0.013 0.407±0.076
+Matched no-PCA forest 0.695±0.014 0.377±0.073 0.706±0.014 0.412±0.075
+Random Forest 0.695±0.014 0.377±0.073 0.706±0.014 0.412±0.075
+XGBoost 0.687±0.015 0.369±0.073 0.700±0.014 0.405±0.073
 9.2 Full-development benchmark progress
 The completed G0 rows report schedule-only full-fold refits. G0 has identical predictor values across check-
 points, so the same fitted predictions support both horizons. Other configurations in this table remain
@@ -722,12 +737,12 @@ Full-development validation Held-out test
 Model Checkpoint ROC-AUC AP ROC-AUC AP
 Majority 6h pending pending
 Majority 1h pending pending
-G0 decision tree 6h 0.6855 ± 0.0121 0 .3583 ± 0.0683
-G0 decision tree 1h 0.6855 ± 0.0121 0 .3583 ± 0.0683
+G0 decision tree 6h 0.6855±0.0121 0.3583±0.0683
+G0 decision tree 1h 0.6855±0.0121 0.3583±0.0683
 Random Forest 6h pending pending
 Random Forest 1h pending pending
-G0 logistic (no PCA) 6h 0.6860 ± 0.0127 0 .3549 ± 0.0710
-G0 logistic (no PCA) 1h 0.6860 ± 0.0127 0 .3549 ± 0.0710
+G0 logistic (no PCA) 6h 0.6860±0.0127 0.3549±0.0710
+G0 logistic (no PCA) 1h 0.6860±0.0127 0.3549±0.0710
 PCA + logistic 6h pending pending
 PCA + logistic 1h pending pending
 AdaBoost 6h pending pending
@@ -742,44 +757,44 @@ CatBoost 6h pending pending
 CatBoost 1h pending pending
 Full-development validation values are the unweighted mean and population standard deviation across fold–
 seed scores. Mean Brier scores were 0.1578 for the G0 decision tree and 0.1620 for G0 logistic regression at
-each checkpoint. Pinned G0 fold scores and G0 model recipes .
-F ull-development validation artifact. The public handoff contains the G0 tree and non-PCA logistic
+each checkpoint. Pinned G0 fold scores and G0 model recipes.
+F ull-development validation artifact.The public handoff contains the G0 tree and non-PCA logistic
 experiment metadata, fold scores, prediction indexes, and validation Parquets. Its README identifies
-partial PCA and tuning exports. Public P4 handoff release and ZIP download .
+partial PCA and tuning exports. Public P4 handoff release and ZIP download.
 10 Extra analysis
 Rubric activity Comparison and finding
 A. Feature analysis and
 ablation
-F ull-development validation. With LightGBM fixed, adding airport conges-
+F ull-development validation.With LightGBM fixed, adding airport conges-
 tion improved average precision more at one hour than at six hours (Table 1).
-Pilot. Removing calendar month lowered average precision for four of the five
+Pilot.Removing calendar month lowered average precision for four of the five
 boosting families at both horizons.
-B. Data and prediction
-visualization
-Pilot. Figure 12 compares the five boosting families and classical benchmarks
+B. Data and prediction vi-
+sualization
+Pilot.Figure 12 compares the five boosting families and classical benchmarks
 at common alert budgets. Among the top tenth of flights flagged by one-hour
 LightGBM, about half actually departed late.
 D. Robustness and sensi-
 tivity
-F ull-development validation. The late rate fell between July and September
-(Figure 15). Pilot. The drift study compared model scores by fold and training
+F ull-development validation.The late rate fell between July and September
+(Figure 15).Pilot.The drift study compared model scores by fold and training
 seed. For default LightGBM, variation across months accounted for most of the
 spread at both horizons.
 10.1 P2: temporal drift (development only)
-F ull-development validation (population prevalence and decomposition). Full eligible validation
+F ull-development validation (population prevalence and decomposition).Full eligible validation
 late rates are 28.44%, 22.55%, 16.56% and 19.35% for July–October, versus 20.98%, 22.12%, 22.24% and
 21.65% in their own training windows. A Kitagawa decomposition over carrier by origin-local six-hour
 scheduled band attributes respectively -0.040, -0.142, -0.227 and -0.030 percentage points to composition
 change, and +7.507, +0.575, -5.457 and -2.275 points to within-cell rate change. Unsupported cells carry the
 observed rate across periods, assigning their contribution to composition; all supports/masses are exported.
 This is descriptive, not causal.
-Pilot (feature drift and rehearsal model comparisons). Feature drift uses only the paired pi-
+Pilot (feature drift and rehearsal model comparisons).Feature drift uses only the paired pi-
 lot. PSI uses training-fold numeric deciles or training categorical shares (a 1% rare threshold), an explicit
 rare/unseen bucket and separate missing bins. Thresholds 0.1/0.25 are conventions. Numeric KS is an effect
 size only, without p-values. Time-deterministic calendar fields are flagged and excluded from the ranking.
 The largest non-calendar PSI is origin late rate over three hours in July: 0.1387 at one hour and 0.1156 at
 six hours. Full-development G0 and G1 feature drift is reported below.
-Normalized AP is (AP − π)/(1 − π), with validation prevalence π; AP/prevalence lift and paired model
+Normalized AP is (AP−π)/(1−π), with validation prevalenceπ; AP/prevalence lift and paired model
 differences at identical fold/seed are also exported. For the rehearsal LightGBM pilot, seed-averaged values
 are:
 Fold AP 6h Norm. AP 6h AP 1h Norm. AP 1h
@@ -794,7 +809,7 @@ Figure 15: Full-development validation: paired eligible development prevalence: 
 against its own training window.
 Figure 16: Pilot: paired non-calendar feature PSI, averaged across folds; training-only bins.
 10.2 P2: calibration (paired development pilot)
-Pilot (rehearsal defaults; selected-model placeholders below). Unchanged model factories and the
+Pilot (rehearsal defaults; selected-model placeholders below).Unchanged model factories and the
 rehearsal configuration produced probabilities for every validation flight across all four folds, three seeds and
 two checkpoints: 240 model runs and 480,000 probability rows. Brier skill compares with the training-draw
 base-rate predictor on the same validation fold; mean reference Brier is 0.1711. The most-frequent majority
@@ -807,17 +822,17 @@ Reliability bins use validation-probability quantiles for evaluation only, colla
 prediction ranges are exported. Intervals resample whole scheduled-UTC days (200 replicates, 95% percentile
 bounds), retaining within-day dependence and conditioning on the fitted model and bins. They do not include
 refitting uncertainty or remove all cross-day dependence. Figures show seed 42; CSVs cover all seeds. Class
-weighting/scale_pos_weight and model-specific probability behavior can distort calibration. No calibrator
+weighting/scale pos weight and model-specific probability behavior can distort calibration. No calibrator
 was fitted on validation/test; optional inner-training recalibration is deferred.
 Figure 17: Pilot: one-hour default LightGBM pilot reliability by fold; 95% day-block observed-rate intervals.
 All-model diagrams are exported separately.
-F ull-development feature analysis. The released matrices cover 5,749,041 flights at each horizon. At
+F ull-development feature analysis.The released matrices cover 5,749,041 flights at each horizon. At
 one hour, the late rate rose from 12.6% when fewer than 10% of recent origin departures were late to 50.8%
 when at least half were late. Flights with reported visibility of one to under three miles had a 30.8% late
 rate versus 21.1% at five or more miles. For flights with an observable prior leg, the rate was 9.0% after an
 early arrival and 17.3% after an arrival at least an hour late. These are descriptive development associations.
 Weather receipt timing and live tail assignments remain unverified.
-F ull-development calibration and drift. For the two completed G0 models, the calibration reader
+F ull-development calibration and drift.For the two completed G0 models, the calibration reader
 reproduced average precision, ROC-AUC and Brier score on all 48 exported fold, seed and checkpoint com-
 binations. The tree had mean Brier score 0.1578 and expected calibration error 0.0407. Logistic regression
 had mean Brier score 0.1620 and expected calibration error 0.0702. The 28,293,216 prediction rows include
@@ -825,10 +840,10 @@ repeated predictions of the same validation flights across models, seeds and hor
 average distribution shift outside calendar variables was the origin’s recent late rate. Its one-hour population
 stability index was 0.106 in July, 0.002 in August, 0.097 in September and 0.014 in October, relative to the
 corresponding eligible training window.
-Selected boosting pilot. The calibration reader reproduced average precision and ROC-AUC from all
+Selected boosting pilot.The calibration reader reproduced average precision and ROC-AUC from all
 120 selected-model probability exports. The per-fold Brier scores, reliability bins and day-bootstrap intervals
-are published under reports/selected_boosting_pilot/.
-F ull-development validation: selected G1 calibration draft. For each selected P4/P5 model and
+are published underreports/selected boosting pilot/.
+F ull-development validation: selected G1 calibration draft.For each selected P4/P5 model and
 checkpoint, report the frozen configuration/feature-group identity, validation support, mean Brier, training-
 prevalence-reference Brier skill, ECE and signed calibration bias. All selected-model numeric cells below
 are intentionally empty. Selection recipes and AP/ROC-AUC summaries cannot replace per-flight selected
@@ -840,12 +855,12 @@ P4 1h
 P5 6h
 P5 1h
 Pending artifacts: selected probabilities, frozen configs/manifests and provenance.
-Check with src.selected_calibration.
-Reliability figure slots are pending for both checkpoints. Held-out test: no calibration fit, diagram, support
+Check withsrc.selected calibration.
+Reliability figure slots are pending for both checkpoints.Held-out test:no calibration fit, diagram, support
 count or score is reported.
 11 Limitations
 F ull-development validation (population audit); Pilot (PSI and calibration); Held-out test
-(closed). Reporting-carrier domestic coverage limits transfer to other operators and international flights.
+(closed).Reporting-carrier domestic coverage limits transfer to other operators and international flights.
 Excluding cancellations and unusable departures conditions the target and undercounts congestion. January–
 October of one year cannot characterize recurring seasonality or the closed November–December regime.
 Carrier/airport effects are confounded by route mix and shared shocks.
@@ -867,17 +882,17 @@ The same availability rules apply at both checkpoints. Schedule fields assume a 
 at the checkpoint. Event-time congestion assumes that other flights’ gate departures are observable when
 they occur.
 Input Type Justification
-hour_sin Known in advance Scheduled UTC hour, cyclic sine component.
-hour_cos Known in advance Scheduled UTC hour, cyclic cosine component.
-dow_sin Known in advance Scheduled UTC weekday, cyclic sine component.
-dow_cos Known in advance Scheduled UTC weekday, cyclic cosine component.
-month Known in advance UTC calendar month of the scheduled departure.
-crs_elapsed_min Known in advance Published scheduled duration in minutes.
-distance Static Published route distance.
-carrier Known in advance Scheduled operating carrier.
-origin Known in advance Scheduled departure airport.
-dest Known in advance Scheduled destination airport.
-origin_departures_3h Observed by T Count of other observed origin departures in the
+hour sinKnown in advance Scheduled UTC hour, cyclic sine component.
+hour cosKnown in advance Scheduled UTC hour, cyclic cosine component.
+dow sinKnown in advance Scheduled UTC weekday, cyclic sine component.
+dow cosKnown in advance Scheduled UTC weekday, cyclic cosine component.
+monthKnown in advance UTC calendar month of the scheduled departure.
+crs elapsed minKnown in advance Published scheduled duration in minutes.
+distanceStatic Published route distance.
+carrierKnown in advance Scheduled operating carrier.
+originKnown in advance Scheduled departure airport.
+destKnown in advance Scheduled destination airport.
+origin departures 3hObserved by T Count of other observed origin departures in the
 prior three hours.
-origin_late_rate_3h Observed by T Late fraction among those observed departures.
+origin late rate 3hObserved by T Late fraction among those observed departures.
 Full source-field audit

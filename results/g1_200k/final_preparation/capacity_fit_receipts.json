@@ -1,0 +1,768 @@
+[
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.31431772222320187,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3587446962450268,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.36182703634035707,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "adaboost",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "estimator__max_depth": 1,
+        "learning_rate": 1.0
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 15.889166457985993,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.25420990881170613,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.29933632028970036,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.3291660162530128,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "adaboost",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "estimator__max_depth": 2,
+        "learning_rate": 0.1
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 25.610913457989227,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.3629687511911854,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3757354561237377,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.38536360654253715,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "catboost",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "depth": 4,
+        "learning_rate": 0.1
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 7.482519083016086,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.3268911301607098,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3418526200829066,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.3551079299201169,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "catboost",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "depth": 4,
+        "learning_rate": 0.1
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 7.414303124998696,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "decision_tree",
+    "recipe": {
+      "family": "decision_tree",
+      "parameters": {
+        "classifier__ccp_alpha": 1e-05,
+        "classifier__max_depth": null,
+        "classifier__min_samples_leaf": 200
+      }
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 2.2171585420146585,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "decision_tree",
+    "recipe": {
+      "family": "decision_tree",
+      "parameters": {
+        "classifier__ccp_alpha": 8.664716297711816e-06,
+        "classifier__max_depth": null,
+        "classifier__min_samples_leaf": 200
+      }
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 2.169928749994142,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.3404884457936722,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3652403427426886,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.37532670304973015,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "gradient_boosting",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "learning_rate": 0.1,
+        "max_depth": 2
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 24.989597957988735,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.30023770877977796,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3329971606939875,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.3443100714889526,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "gradient_boosting",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "learning_rate": 0.1,
+        "max_depth": 2
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 22.63033408301999,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.38177383695846634,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3952209714890898,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.40244559152217996,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "lightgbm",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "min_child_samples": 100,
+        "num_leaves": 31
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 4.056745875015622,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.3483788017494245,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3679513051894643,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.37633609812176294,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "lightgbm",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "min_child_samples": 100,
+        "num_leaves": 31
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 4.034225292009069,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "majority",
+    "recipe": {
+      "family": "majority",
+      "parameters": {}
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 0.023622458014870062,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "majority",
+    "recipe": {
+      "family": "majority",
+      "parameters": {}
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 0.025567499978933483,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "pca_rf",
+    "recipe": {
+      "family": "random_forest",
+      "parameters": {
+        "classifier__class_weight": null,
+        "classifier__max_depth": 24,
+        "classifier__max_features": 0.3,
+        "classifier__min_samples_leaf": 10,
+        "classifier__n_estimators": 256,
+        "classifier__n_jobs": 2
+      },
+      "scaled": true,
+      "variance": 0.9
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 318.8800904999953,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "pca_rf",
+    "recipe": {
+      "family": "random_forest",
+      "parameters": {
+        "classifier__class_weight": null,
+        "classifier__max_depth": null,
+        "classifier__max_features": "sqrt",
+        "classifier__min_samples_leaf": 10,
+        "classifier__n_estimators": 256,
+        "classifier__n_jobs": 2
+      },
+      "scaled": true,
+      "variance": 0.9
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 158.53975516700302,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "pca_rf_control",
+    "recipe": {
+      "family": "random_forest",
+      "parameters": {
+        "classifier__class_weight": null,
+        "classifier__max_depth": 24,
+        "classifier__max_features": 0.3,
+        "classifier__min_samples_leaf": 10,
+        "classifier__n_estimators": 256,
+        "classifier__n_jobs": 2
+      },
+      "scaled": true
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 216.21481470801518,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "pca_rf_control",
+    "recipe": {
+      "family": "random_forest",
+      "parameters": {
+        "classifier__class_weight": null,
+        "classifier__max_depth": null,
+        "classifier__max_features": "sqrt",
+        "classifier__min_samples_leaf": 10,
+        "classifier__n_estimators": 256,
+        "classifier__n_jobs": 2
+      },
+      "scaled": true
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 45.45335508399876,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "random_forest",
+    "recipe": {
+      "family": "random_forest",
+      "parameters": {
+        "classifier__class_weight": null,
+        "classifier__max_depth": 24,
+        "classifier__max_features": 0.3,
+        "classifier__min_samples_leaf": 10,
+        "classifier__n_estimators": 256,
+        "classifier__n_jobs": 2
+      }
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 206.13750441701268,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": null,
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "random_forest",
+    "recipe": {
+      "family": "random_forest",
+      "parameters": {
+        "classifier__class_weight": null,
+        "classifier__max_depth": null,
+        "classifier__max_features": "sqrt",
+        "classifier__min_samples_leaf": 10,
+        "classifier__n_estimators": 256,
+        "classifier__n_jobs": 2
+      }
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 43.880254416988464,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.37981867114835655,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3845190873031772,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.39162335559048556,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 60,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "xgboost",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "learning_rate": 0.03,
+        "max_depth": 6
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 4.340094874991337,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  },
+  {
+    "boosting_selection": {
+      "boundary_utc": "2025-10-17 00:00:00+00:00",
+      "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+      "inner_training_rows": 189735,
+      "policy": {
+        "candidate_rounds": [
+          10,
+          30,
+          60
+        ],
+        "gap_days": 1,
+        "metric": "average_precision",
+        "refit_on_all_eligible_training_rows": true,
+        "stop_at_first_non_improvement": true,
+        "trailing_days": 14
+      },
+      "selected_rounds": 60,
+      "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+      "trailing_validation_rows": 9563,
+      "trials": [
+        {
+          "average_precision": 0.32999413036929265,
+          "rounds": 10
+        },
+        {
+          "average_precision": 0.3481944180586799,
+          "rounds": 30
+        },
+        {
+          "average_precision": 0.35807488537309806,
+          "rounds": 60
+        }
+      ]
+    },
+    "checkpoint_minutes": 360,
+    "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+    "model": "xgboost",
+    "recipe": {
+      "native": false,
+      "parameters": {
+        "learning_rate": 0.03,
+        "max_depth": 6
+      },
+      "rounds": "training_selected"
+    },
+    "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+    "scoring_rows": 39831,
+    "seconds": 4.126699167012703,
+    "seed": 42,
+    "status": "capacity_scored",
+    "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+    "training_rows": 199983
+  }
+]

@@ -1,0 +1,35 @@
+{
+  "benchmark": "/Users/dayalgupta/Desktop/flight-backup-200k/data/processed/backup_200k_g1",
+  "cohort_rows": 200000,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "package_sha256": {
+    "development.parquet": "b98a0a3492a7037c23959ba55f60b3b06f230a0c6b1eada2749ba5782b2f39b0",
+    "features_G0_360m.parquet": "890cfeae91048848931349de590b480fa3afd903dba5079afb296a6596414575",
+    "features_G0_60m.parquet": "37c6991d97bb23174d971cbb8db670af1fc5f74b4967bb2d43f595dbee5ccc6c",
+    "features_G1_360m.parquet": "e59bd1b569442e63b82cc9131edcebe98762ef72e9f0b23c4743642f8486f0b0",
+    "features_G1_60m.parquet": "dfe77ce85045f597bf6b63202954a947130a26027d9f395c4919ccdb3c1feec4",
+    "manifest_G0.json": "e23954c654b3da37b9e95b5db337b2a5fed7db5083550972052c3f9505338e39",
+    "manifest_G1.json": "c62aca9a2592617c12eb1d009dae22bf6d798544503db458e8d1fedc932966fd",
+    "sampled_ids.parquet": "24bf4a31a73c3d893cfdc4b6f61771b08c0e26e36fc10d39b1369778d1392a94",
+    "sampling.json": "11b8d7095f124eebaa0c7d1939df687b9428792ad98785aa9a71a5f2b76782bc"
+  },
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "prediction_files": 240,
+  "python": "3.12.5",
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "status": "development_verified_awaiting_rehearsals_and_team_freeze",
+  "test_accessed": false,
+  "training_rows": 199983,
+  "validation_rows": 240,
+  "versions": {
+    "catboost": "1.2.8",
+    "lightgbm": "4.6.0",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.18.1",
+    "tzdata": "2025.2",
+    "xgboost": "3.0.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "approved_at_utc": "",
+  "approved_by": "",
+  "authorize_holdout_access": false,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "experiment": "fixed_200k_G1_full_holdout",
+  "frozen_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "team_freeze_approved": false
+}

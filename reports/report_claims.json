@@ -1,5 +1,5 @@
 {
-  "scope": "Registered numeric claims in the main EDA table, population rates/decomposition, pilot feature PSI maximum, drift table and seed spread, default calibration narrative, and selected P5 pilot table/AP/alert narrative. Protocol constants, release identity JSON, static station metadata, encoding/SHAP narrative and figure pixels require separate review. Missing/changed claims fail; this is not exhaustive natural-language claim discovery.",
+  "scope": "Registered numeric claims in the main EDA table, population rates/decomposition, pilot feature PSI maximum, drift table and seed spread, default calibration narrative, and selected P5 pilot table/AP/alert narrative. The checker separately verifies all 80 displayed mean/std values in the fixed-200k primary validation table against its independently rebuilt CSV. Protocol constants, release identity JSON, static station metadata, encoding/SHAP narrative and figure pixels require separate review. Missing/changed claims fail; this is not exhaustive natural-language claim discovery.",
   "claims": [
     {
       "id": "development_rows",

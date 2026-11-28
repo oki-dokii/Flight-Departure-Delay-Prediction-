@@ -12,9 +12,43 @@ from src.phase_b_boosting import ROUND_SELECTION_POLICY, fit_with_stopping
 from src.phase_b_classical import id_digest
 from src.splits import OBSERVED, TIME
 from tools.execute_200k_final import verify_freeze
+from tools.summarize_200k_freeze import finalize_report
+from src.history import file_sha256
 
 
 class FinalFreezeTests(unittest.TestCase):
+    def test_report_gate_requires_matching_passed_pdf_checks_and_visual_record(self):
+        try:
+            from pypdf import PdfWriter
+        except ImportError:
+            self.skipTest("Install requirements-report.txt for PDF gate checks")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "validation").mkdir()
+            summary = root / "validation/results_summary.csv"
+            summary.write_text("synthetic validation fixture\n")
+            pdf = root / "report.pdf"
+            writer = PdfWriter()
+            writer.add_blank_page(width=200, height=200)
+            with pdf.open("wb") as stream:
+                writer.write(stream)
+            check = root / "check.json"
+            record = dict(passed=False, pdf_sha256=file_sha256(pdf),
+                          fixed_200k_validation_csv_sha256=file_sha256(summary))
+            check.write_text(json.dumps(record))
+            visual = root / "visual.json"
+            visual.write_text(json.dumps(dict(layout_clear=True, pdf_sha256=file_sha256(pdf), reviewed_pages=[1])))
+            (root / "freeze_readiness.json").write_text(json.dumps(dict(
+                development_checks_passed=True, programmatic_checks_passed=False, evidence_sha256={})))
+            with self.assertRaisesRegex(ValueError, "PDF must pass"):
+                finalize_report(root, check, pdf, visual)
+            record["passed"] = True
+            check.write_text(json.dumps(record))
+            finalize_report(root, check, pdf, visual)
+            ready = json.loads((root / "freeze_readiness.json").read_text())
+            self.assertTrue(ready["programmatic_checks_passed"])
+            self.assertIn("team", ready["outstanding"][0])
+
     def test_missing_team_freeze_cannot_authorize_test_access(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

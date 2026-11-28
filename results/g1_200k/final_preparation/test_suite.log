@@ -1,0 +1,138 @@
+test_id_breaks_ties_and_cost_counts_missed_delays (test_alert_metrics.AlertMetricTests.test_id_breaks_ties_and_cost_counts_missed_delays) ... ok
+test_day_blocks_reproducible (test_calibration.CalibrationTests.test_day_blocks_reproducible) ... ok
+test_known_brier_and_ece (test_calibration.CalibrationTests.test_known_brier_and_ece) ... ok
+test_ties_constant_and_perfect (test_calibration.CalibrationTests.test_ties_constant_and_perfect) ... ok
+test_decomposition_exact_with_unsupported_cells (test_drift.DriftTests.test_decomposition_exact_with_unsupported_cells) ... ok
+test_training_bins_and_missing_unseen (test_drift.DriftTests.test_training_bins_and_missing_unseen) ... ok
+test_audit_enforcement (test_eda.EdaTests.test_audit_enforcement) ... ok
+test_labels_and_boundaries (test_eda.EdaTests.test_labels_and_boundaries) ... ok
+test_naive_missing_and_duplicate_metadata (test_eda.EdaTests.test_naive_missing_and_duplicate_metadata) ... ok
+test_all_feature_groups_pass_p4_schema_normalization (test_features.FeatureLeakTests.test_all_feature_groups_pass_p4_schema_normalization)
+Every group G0-G3 must pass FeatureSchema.validate_columns and normalize. ... ok
+test_all_four_validation_folds_populated_and_run (test_features.FeatureLeakTests.test_all_four_validation_folds_populated_and_run)
+Verify all 4 validation folds (July-Oct) are populated on the 20,000 target cohort. ... ok
+test_boundary_exact_cutoff_included (test_features.FeatureLeakTests.test_boundary_exact_cutoff_included)
+An event occurring at exactly cutoff_utc is included (<= rule). ... ok
+test_changing_events_after_checkpoint_leaves_features_unchanged (test_features.FeatureLeakTests.test_changing_events_after_checkpoint_leaves_features_unchanged)
+Modifying actual departures or outcomes after cutoff leaves features strictly unchanged. ... ok
+test_diverted_inbound_prevents_leak (test_features.FeatureLeakTests.test_diverted_inbound_prevents_leak)
+Diverted prior flight with NaT actual arrival triggers inbound_not_landed_by_T. ... ok
+test_index_and_row_order_invariance (test_features.FeatureLeakTests.test_index_and_row_order_invariance)
+Feature matrix index and row ordering must strictly match input DataFrame. ... ok
+test_negative_leak_post_cutoff_mutation (test_features.FeatureLeakTests.test_negative_leak_post_cutoff_mutation)
+Mutating post-cutoff events must not alter computed features at T. ... ok
+test_positive_sensitivity_pre_cutoff_mutation (test_features.FeatureLeakTests.test_positive_sensitivity_pre_cutoff_mutation)
+Mutating an observable pre-cutoff event must update downstream features when tail included. ... ok
+test_target_flight_strictly_excluded_from_own_congestion (test_features.FeatureLeakTests.test_target_flight_strictly_excluded_from_own_congestion)
+Airport congestion must exclude target flight itself, even if it departed unusually early. ... ok
+test_weather_negative_leak_and_exact_boundary (test_features.FeatureLeakTests.test_weather_negative_leak_and_exact_boundary)
+Post-cutoff weather observations must not leak; exact cutoff is included. ... ok
+test_weather_staleness_and_unmapped_station (test_features.FeatureLeakTests.test_weather_staleness_and_unmapped_station)
+Observations older than 6h or unmapped airports set weather_missing=1. ... ok
+test_frozen_cohort_guard_rejects_enlargement_and_changed_fit_membership (test_final_freeze.FinalFreezeTests.test_frozen_cohort_guard_rejects_enlargement_and_changed_fit_membership) ... ok
+test_missing_team_freeze_cannot_authorize_test_access (test_final_freeze.FinalFreezeTests.test_missing_team_freeze_cannot_authorize_test_access) ... ok
+test_report_gate_requires_matching_passed_pdf_checks_and_visual_record (test_final_freeze.FinalFreezeTests.test_report_gate_requires_matching_passed_pdf_checks_and_visual_record) ... All programmatic and report checks passed; team final-freeze sign-off remains outstanding
+ok
+test_round_selection_receipt_records_only_training_events_and_all_trials (test_final_freeze.FinalFreezeTests.test_round_selection_receipt_records_only_training_events_and_all_trials) ... ok
+test_final_provenance_guard_rejects_legacy_manifest (test_gap_history.FinalPreparationTests.test_final_provenance_guard_rejects_legacy_manifest) ... ok
+test_frozen_preparation_and_builder_with_synthetic_archives_only (test_gap_history.FinalPreparationTests.test_frozen_preparation_and_builder_with_synthetic_archives_only) ... {"2025-10": {"input": 3, "exact_duplicates": {"before": 3, "after": 3}, "cancelled_or_unknown": {"before": 3, "after": 3}, "diverted_retained_before_time_checks": 0, "unknown_origin_zone": {"before": 3, "after": 3}, "invalid_or_missing_departure_fields": {"before": 3, "after": 3}, "unresolved_or_inconsistent_departure_time": {"before": 3, "after": 3}, "outside_date_window": {"before": 3, "after": 2}, "missing_tail_retained": 0, "diverted_retained": 0}}
+{"2025-11": {"input": 7, "exact_duplicates": {"before": 7, "after": 7}, "cancelled_or_unknown": {"before": 7, "after": 7}, "diverted_retained_before_time_checks": 0, "unknown_origin_zone": {"before": 7, "after": 7}, "invalid_or_missing_departure_fields": {"before": 7, "after": 7}, "unresolved_or_inconsistent_departure_time": {"before": 7, "after": 7}, "outside_date_window": {"before": 7, "after": 7}, "missing_tail_retained": 0, "diverted_retained": 0}}
+{"2025-12": {"input": 1, "exact_duplicates": {"before": 1, "after": 1}, "cancelled_or_unknown": {"before": 1, "after": 1}, "diverted_retained_before_time_checks": 0, "unknown_origin_zone": {"before": 1, "after": 1}, "invalid_or_missing_departure_fields": {"before": 1, "after": 1}, "unresolved_or_inconsistent_departure_time": {"before": 1, "after": 1}, "outside_date_window": {"before": 1, "after": 1}, "missing_tail_retained": 0, "diverted_retained": 0}}
+ok
+test_missing_context_fails_before_any_flight_file_is_opened (test_gap_history.FinalPreparationTests.test_missing_context_fails_before_any_flight_file_is_opened) ... ok
+test_builder_accepts_explicit_empty_context_and_preserves_old_features (test_gap_history.GapHistoryTests.test_builder_accepts_explicit_empty_context_and_preserves_old_features) ... ok
+test_duplicates_coalesce_and_conflicts_fail (test_gap_history.GapHistoryTests.test_duplicates_coalesce_and_conflicts_fail) ... ok
+test_empty_and_irrelevant_context_preserve_valid_behavior (test_gap_history.GapHistoryTests.test_empty_and_irrelevant_context_preserve_valid_behavior) ... ok
+test_gap_context_does_not_change_exploratory_aircraft_chain (test_gap_history.GapHistoryTests.test_gap_context_does_not_change_exploratory_aircraft_chain) ... ok
+test_identity_validation (test_gap_history.GapHistoryTests.test_identity_validation) ... ok
+test_membership_labels_and_nonmonotonic_target_order_are_preserved (test_gap_history.GapHistoryTests.test_membership_labels_and_nonmonotonic_target_order_are_preserved) ... ok
+test_original_defect_and_both_checkpoints_with_exact_boundaries (test_gap_history.GapHistoryTests.test_original_defect_and_both_checkpoints_with_exact_boundaries) ... ok
+test_post_checkpoint_events_and_target_outcomes_do_not_affect_features (test_gap_history.GapHistoryTests.test_post_checkpoint_events_and_target_outcomes_do_not_affect_features) ... ok
+test_scheduled_gap_flight_label_unavailable_until_actual_departure (test_gap_history.GapHistoryTests.test_scheduled_gap_flight_label_unavailable_until_actual_departure) ... ok
+test_self_exclusion_uses_flight_id_column_not_incidental_indices (test_gap_history.GapHistoryTests.test_self_exclusion_uses_flight_id_column_not_incidental_indices) ... ok
+test_all_factories_produce_probabilities_in_class_order (test_models_classical.ModelTests.test_all_factories_produce_probabilities_in_class_order) ... ok
+test_logistic_preprocessing_is_matched_and_train_only (test_models_classical.ModelTests.test_logistic_preprocessing_is_matched_and_train_only) ... ok
+test_normalization_rejects_malformed_inputs (test_models_classical.ModelTests.test_normalization_rejects_malformed_inputs) ... ok
+test_pca_rejects_illegal_shape_constant_data_and_solver_failure (test_models_classical.ModelTests.test_pca_rejects_illegal_shape_constant_data_and_solver_failure) ... ok
+test_pca_runner_error_names_checkpoint_fold_and_seed (test_models_classical.ModelTests.test_pca_runner_error_names_checkpoint_fold_and_seed) ... ok
+test_bad_checkpoint_ids_are_rejected_before_fit (test_models_classical.RunnerTests.test_bad_checkpoint_ids_are_rejected_before_fit) ... ok
+test_declared_and_undeclared_outcome_columns_are_rejected (test_models_classical.RunnerTests.test_declared_and_undeclared_outcome_columns_are_rejected) ... ok
+test_incompatible_offsets_releases_and_parquet_declarations (test_models_classical.RunnerTests.test_incompatible_offsets_releases_and_parquet_declarations) ... ok
+test_sampled_id_list_and_frozen_development_dates_are_checked (test_models_classical.RunnerTests.test_sampled_id_list_and_frozen_development_dates_are_checked) ... ok
+test_schedule_sample_selection_ignores_file_order_and_labels (test_models_classical.RunnerTests.test_schedule_sample_selection_ignores_file_order_and_labels) ... ok
+test_shuffled_flights_are_aligned_and_paired_run_has_exact_metric_keys (test_models_classical.RunnerTests.test_shuffled_flights_are_aligned_and_paired_run_has_exact_metric_keys) ... ok
+test_approved_schedule_and_history (test_p2_audit.ApprovalTests.test_approved_schedule_and_history) ... ok
+test_checkpoint_flag (test_p2_audit.ApprovalTests.test_checkpoint_flag) ... ok
+test_duplicate_missing_and_unknown_source (test_p2_audit.ApprovalTests.test_duplicate_missing_and_unknown_source) ... ok
+test_outcome_unknown_and_conditional_blocked (test_p2_audit.ApprovalTests.test_outcome_unknown_and_conditional_blocked) ... ok
+test_tail_rejected_primary_even_if_approved (test_p2_audit.ApprovalTests.test_tail_rejected_primary_even_if_approved) ... ok
+test_complete_generator_twice_preserves_curated_files (test_p2_generation.GenerationTests.test_complete_generator_twice_preserves_curated_files) ... /Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/matplotlib/_mathtext.py:45: PyparsingDeprecationWarning: 'enablePackrat' deprecated - use 'enable_packrat'
+  ParserElement.enablePackrat()
+In /Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'parseString' deprecated - use 'parse_string'
+In /Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/matplotlib/mpl-data/stylelib/classic.mplstyle: 'resetCache' deprecated - use 'reset_cache'
+ok
+test_repeatable_and_curated_untouched (test_p2_generation.GenerationTests.test_repeatable_and_curated_untouched) ... ok
+test_native_encoding_uses_training_categories (test_p5_phase_b.TuningTests.test_native_encoding_uses_training_categories) ... ok
+test_stopping_uses_inner_dates_and_refits_on_outer_draw (test_p5_phase_b.TuningTests.test_stopping_uses_inner_dates_and_refits_on_outer_draw) ... ok
+test_common_monthly_samples_and_checkpoint_eligibility (test_phase_b.PhaseBTests.test_common_monthly_samples_and_checkpoint_eligibility) ... ok
+test_holdout_guard_precedes_fit (test_phase_b.PhaseBTests.test_holdout_guard_precedes_fit) ... ok
+test_aggregation_rejects_same_size_but_different_validation_cohorts (test_phase_b_classical.PhaseBClassicalTests.test_aggregation_rejects_same_size_but_different_validation_cohorts) ... ok
+test_fit_modes_share_validation_and_keep_exact_training_ids (test_phase_b_classical.PhaseBClassicalTests.test_fit_modes_share_validation_and_keep_exact_training_ids) ... ok
+test_manifest_roles_and_weather_approval (test_phase_b_classical.PhaseBClassicalTests.test_manifest_roles_and_weather_approval) ... ok
+test_pairing_rejects_mismatched_validation_ids (test_phase_b_classical.PhaseBClassicalTests.test_pairing_rejects_mismatched_validation_ids) ... ok
+test_recipe_round_trip_and_batched_probabilities (test_phase_b_classical.PhaseBClassicalTests.test_recipe_round_trip_and_batched_probabilities) ... ok
+test_supplemental_pruning_grid_uses_only_the_first_training_draw (test_phase_b_classical.PhaseBClassicalTests.test_supplemental_pruning_grid_uses_only_the_first_training_draw) ... ok
+test_variance_pca_retains_smallest_prefix_of_training_spectrum (test_phase_b_classical.PhaseBClassicalTests.test_variance_pca_retains_smallest_prefix_of_training_spectrum) ... ok
+test_fall_back_requires_unique_instant (test_protocol.PreparationTests.test_fall_back_requires_unique_instant) ... ok
+test_midnight_dst_and_departure_label (test_protocol.PreparationTests.test_midnight_dst_and_departure_label) ... ok
+test_folds_and_baseline (test_protocol.ProtocolTests.test_folds_and_baseline) ... ok
+test_holdout_boundaries_on_synthetic_rows (test_protocol.ProtocolTests.test_holdout_boundaries_on_synthetic_rows) ... ok
+test_blank_test_cells_in_source_and_pdf (test_report_artifact_check.ReportArtifactTests.test_blank_test_cells_in_source_and_pdf) ... ok
+test_detect_changed_number_and_missing_claim (test_report_artifact_check.ReportArtifactTests.test_detect_changed_number_and_missing_claim) ... ok
+test_duplicate_claim_is_ambiguous (test_report_artifact_check.ReportArtifactTests.test_duplicate_claim_is_ambiguous) ... ok
+test_identity_selector_fails_closed (test_report_artifact_check.ReportArtifactTests.test_identity_selector_fails_closed) ... ok
+test_no_held_out_numeric_claims (test_report_artifact_check.ReportArtifactTests.test_no_held_out_numeric_claims) ... ok
+test_only_approved_csv_paths (test_report_artifact_check.ReportArtifactTests.test_only_approved_csv_paths) ... ok
+test_primary_200k_table_is_checked_against_verified_summary (test_report_artifact_check.ReportArtifactTests.test_primary_200k_table_is_checked_against_verified_summary) ... ok
+test_rounding_and_aggregation (test_report_artifact_check.ReportArtifactTests.test_rounding_and_aggregation) ... ok
+test_scoped_table_avoids_other_numbers (test_report_artifact_check.ReportArtifactTests.test_scoped_table_avoids_other_numbers) ... ok
+test_selected_calibration_stays_blank (test_report_artifact_check.ReportArtifactTests.test_selected_calibration_stays_blank) ... ok
+test_align_and_verify_actual_selected_export (test_selected_calibration.SelectedPredictionsTests.test_align_and_verify_actual_selected_export) ... ok
+test_complete_selected_export_handoff_without_refitting (test_selected_calibration.SelectedPredictionsTests.test_complete_selected_export_handoff_without_refitting) ... ok
+test_holdout_and_raw_paths_blocked (test_selected_calibration.SelectedPredictionsTests.test_holdout_and_raw_paths_blocked) ... ok
+test_wrong_labels_ids_days_or_identity_rejected (test_selected_calibration.SelectedPredictionsTests.test_wrong_labels_ids_days_or_identity_rejected) ... ok
+test_partial_null_is_not_whole_report_missing (test_weather_audit.WeatherAuditTests.test_partial_null_is_not_whole_report_missing) ... ok
+test_separate_source_audit_and_named_approval (test_weather_audit.WeatherAuditTests.test_separate_source_audit_and_named_approval) ... ok
+test_station_match_and_duplicate_mapping (test_weather_audit.WeatherAuditTests.test_station_match_and_duplicate_mapping) ... ok
+test_weather_pending_and_old_alias_fail_closed (test_weather_audit.WeatherAuditTests.test_weather_pending_and_old_alias_fail_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 88 tests in 9.110s
+
+OK
+Loading development dataset from /private/var/folders/zy/rzkfdndn22j11q9z5qr5l9tw0000gn/T/tmp7nf6_358/processed/development.parquet (9 columns)...
+Loaded 1 development rows in 0.02s.
+Loading holdout dataset from /private/var/folders/zy/rzkfdndn22j11q9z5qr5l9tw0000gn/T/tmp7nf6_358/processed/flights_holdout.parquet...
+Holdout mode: 2 target rows, 11 G1 history rows.
+
+[G1 @ 360m] Building 12 features for 2 rows...
+  Saved processed/features/holdout/features_G1_360m.parquet (2 rows, 13 cols) in 0.01s.
+
+[G1 @ 60m] Building 12 features for 2 rows...
+  Saved processed/features/holdout/features_G1_60m.parquet (2 rows, 13 cols) in 0.00s.
+Wrote manifest manifests/holdout_manifest_G1.json
+
+Done in 0.03s.
+Loading development dataset from /private/var/folders/zy/rzkfdndn22j11q9z5qr5l9tw0000gn/T/tmp59g8p8z7/dev.parquet (9 columns)...
+Loaded 1 development rows in 0.02s.
+Loading holdout dataset from /private/var/folders/zy/rzkfdndn22j11q9z5qr5l9tw0000gn/T/tmp59g8p8z7/target.parquet...
+Holdout mode: 1 target rows, 2 G1 history rows.
+
+[G1 @ 360m] Building 12 features for 1 rows...
+  Saved features/holdout/features_G1_360m.parquet (1 rows, 13 cols) in 0.01s.
+
+[G1 @ 60m] Building 12 features for 1 rows...
+  Saved features/holdout/features_G1_60m.parquet (1 rows, 13 cols) in 0.01s.
+Wrote manifest manifests/holdout_manifest_G1.json
+
+Done in 0.03s.

@@ -1,0 +1,32 @@
+{
+  "mode": "capacity_rehearsal",
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "started_utc": "2026-11-28T22:18:20.401754+00:00",
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "manifest_sha256": "c62aca9a2592617c12eb1d009dae22bf6d798544503db458e8d1fedc932966fd",
+  "training_rows": 199983,
+  "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+  "scoring_rows": 39831,
+  "scoring_ids_sha256": "acdf51b126e5ab1d6dab1d3c11ee43db3c6f125676e0993cda1f9f283b61cf51",
+  "seed": 42,
+  "python": "3.12.5 (v3.12.5:ff3bc82f7c9, Aug  7 2024, 05:32:06) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.0.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8"
+  },
+  "finished_utc": "2026-11-28T22:36:55.203591+00:00",
+  "start_utc": "2025-09-01 00:00:00+00:00",
+  "eligible_flights": 39831
+}

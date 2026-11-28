@@ -1,0 +1,42 @@
+{
+  "cohort_rows": 200000,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "development_checks_passed": true,
+  "eligible_test_count": null,
+  "evidence_sha256": {
+    "boosting_rounds.csv": "530c5ad3ed14003f05190530abf50d6eb4ed11fd85b554a6f7b5131b02a9a430",
+    "capacity_fit_receipts.json": "c2716b579bb9078bcd27f7781b504a5a6e70aae1eac61ec4f43ab219ce828987",
+    "capacity_run.json": "c47482a36530a0c397a020aa9394c1ef5377981eceec7e57334db30633d41180",
+    "capacity_summary.csv": "5b8f7481f1fa274b8c2d65feab8f15d822cdaf0cea86ec06131aff3e148f88c0",
+    "execution_source_review.diff": "df43279c1d2f4290a58f3b3718d44e227923f014d900ad30c989ccff4c455e01",
+    "final_output_inventory.json": "c9f096f9e7bc53c29fb06656e65cfe2b755167b77f0d707b2ab83628d6cab0b4",
+    "history_replay.json": "53bc5b3fd0ad10237f4f80ac759e44be5de903568a7d37490795dbe27e7200a0",
+    "machine.json": "5a621aab01e2f37e828422ece6cdb83558b286b0e563e5a179b93ca2caf76791",
+    "october_comparison.csv": "a87a7e841338fc0a9efcc138c49e54e43705545e5c122db9c630b072162ef1bd",
+    "october_fit_receipts.json": "f481eee750f819f8372ffbfdbd83a3e02c07c9c7aaf4c2da73159d2007b3bbbc",
+    "october_run.json": "c75357cc531da4f632099dc6b64ab485dc415c9f497fd1afd04f7f4c12d94f48",
+    "package_verification.log": "901634bfc308e1085a7d883a494b2e4a59bfb1d2d0afdfbc22f23f281394db54",
+    "report_check.json": "1473b927db7bcc618fdf6e6e782c9474eb3b29bb01727d071cb26808c605a01d",
+    "report_visual_review.json": "4552b4c4fda78c4d09a4ee9ef941217904382ff1231d5fc3a0be58673251536b",
+    "source_identity.json": "2ee616bdaddde5a3a4ca8d81c13507a8c858aafa4397ceef8b36af918af7d08f",
+    "test_suite.log": "b4f604bc7176f9542fe3417946126e4e80f221ad5fca0e8b95dfef914a99da3c",
+    "validation/master_results.csv": "a1aafd2bf8fd5ad8eeeca583b96d10d055daa1d701fbc8933d98278ed8fd6360",
+    "validation/results_summary.csv": "ada02abec296398d5633c89d8418ae0b9e49533b1c804834c2752be2275ce942",
+    "validation_prediction_index.csv": "2bfc4ad75e95266f9090542b61ea2746e2a4e850688f34f9688b32329c92dd11",
+    "verification.json": "30e0245aae81f7f4a7b62507d5ed24007a5896b8fbc3a9392c787d23dd50c52d"
+  },
+  "final_evaluation_executed": false,
+  "final_training_rows": 199983,
+  "frozen_execution_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "outstanding": [
+    "Recorded team final-model freeze approval and authorization to open the reserved holdout"
+  ],
+  "programmatic_checks_passed": true,
+  "report_checks_passed": true,
+  "report_pdf_sha256": "da045733040458bf07d71d0b8987694e84ea2b152757949f74685a213023ce07",
+  "test_accessed": false,
+  "test_bounds_utc": [
+    "2025-11-02 00:00:00+00:00",
+    "2026-01-02 00:00:00+00:00"
+  ]
+}
