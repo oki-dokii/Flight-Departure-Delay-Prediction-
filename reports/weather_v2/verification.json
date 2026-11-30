@@ -1,0 +1,38 @@
+{
+  "execution_revision": "56381109dc656593c538afda28c8c021b24b7e03",
+  "recorded_at": "2026-11-30T17:58:43.714614+05:30",
+  "tests_passed": 118,
+  "new_weather_regression_tests": 15,
+  "test_command": "python -m unittest discover -s tests -v",
+  "code_sha256": {
+    "src/weather_v2.py": "6fb62c541b3bb69ae46bbffa2421a5f39ac20c06869a611599cf241832d5fc5e",
+    "src/build_weather_v2.py": "f475ad98500c17408c2499ed2239e41717e1d99c7a012c6d456e284d362d1259",
+    "src/weather.py": "2f19f82000a853a9fffaf5bb8b88c91ebf12bb6294e69ecd1c3931bb4308a3c8",
+    "src/features.py": "851bc7b6cd8e74edd063885697fc117dc4913cb25e6e2e5e45bf71bb1c6ef8c0",
+    "src/weather_audit.py": "5430f8bbb4304b3b5fdaee8f10c6f4f0dd4fe929752f4c0b8b10708323a479e9",
+    "src/p2_registry.py": "5fc1a5b9481b3a2f4b2d95729e12caa4f09168f7d46df38a98b18b49e97603af",
+    "src/report_artifact_check.py": "e09db81fd1e4a15e4c7a53172061abfb941afa0b38cd779715bc3244a9edb5e4",
+    "tools/audit_weather_v2.py": "4b9fe565d37eab21bb313533edba3f24926f81f4b08470261568ff8b6326e512",
+    "tests/test_weather_v2.py": "1617100e529e48ddbda17525c5184814bc95f86178de4a06e6b4c9213ff53ace"
+  },
+  "report_numeric_check": true,
+  "registered_values_checked": 98,
+  "additional_existing_table_checks": {
+    "validation": 80,
+    "final_published_table": 40,
+    "calibration": 160
+  },
+  "pdf_pages": 24,
+  "pdf_sha256": "e95d9268158d2eaa9e3269d07029391a50230a768130f23a144970ba3ee5e75e",
+  "pdf_visual_review": "All 24 rendered pages inspected as contact sheet; changed weather pages 3-4 inspected at 1800px. No clipping or overlap.",
+  "pdf_qa_temporary_directory": "/tmp/weather-v2-pdf-review",
+  "development_weather_payload_audits_executed": false,
+  "predictive_ablation_executed": false,
+  "latency_sensitivity_executed": false,
+  "blocker": "Raw bounded development weather unavailable; legacy normalized fields cannot restore missing/trace/revision states.",
+  "primary_model_fits_executed": false,
+  "final_scoring_executed": false,
+  "holdout_flight_or_prediction_payloads_opened": false,
+  "reserved_weather_measurements_opened": false,
+  "published_release_assets_modified": false
+}

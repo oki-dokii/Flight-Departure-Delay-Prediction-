@@ -1,0 +1,322 @@
+[
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network/FL_ASOS.geojson",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "DJT",
+        "properties": {
+          "elevation": 6.0,
+          "sname": "WEST PALM BEACH",
+          "time_domain": "(1938-Now)",
+          "archive_begin": "1938-07-01",
+          "archive_end": null,
+          "state": "FL",
+          "country": "US",
+          "climate_site": "FL9525",
+          "wfo": "MFL",
+          "tzname": "America/New_York",
+          "ncdc81": "USW00012844",
+          "ncei91": "USW00012844",
+          "ugc_county": "FLC099",
+          "ugc_zone": "FLZ068",
+          "county": "Palm Beach",
+          "sid": "DJT",
+          "network": "FL_ASOS",
+          "online": true,
+          "synop": 12844,
+          "attributes": {
+            "GHCNH_ID": "USW00012844",
+            "METAR_RESET_MINUTE": "53",
+            "HASTAF": "1",
+            "HAS1MIN": "1",
+            "WAS": "PBI",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -80.0994,
+            26.6847
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "F45",
+        "properties": {
+          "elevation": 8.885464,
+          "sname": "West Palm Beach",
+          "time_domain": "(2018-Now)",
+          "archive_begin": "2018-02-02",
+          "archive_end": null,
+          "state": "FL",
+          "country": "US",
+          "climate_site": "FL9525",
+          "wfo": "MFL",
+          "tzname": "America/New_York",
+          "ncdc81": "USC00086764",
+          "ncei91": "USC00086764",
+          "ugc_county": "FLC099",
+          "ugc_zone": "FLZ067",
+          "county": "Palm Beach",
+          "sid": "F45",
+          "network": "FL_ASOS",
+          "online": true,
+          "synop": null,
+          "attributes": {
+            "METAR_RESET_MINUTE": "0",
+            "GHCNH_ID": "USI0000KF45",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -80.2223,
+            26.8459
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network/AS_ASOS.geojson",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "NSTU",
+        "properties": {
+          "elevation": 3.281094,
+          "sname": "Pago Pago",
+          "time_domain": "(1945-Now)",
+          "archive_begin": "1945-08-01",
+          "archive_end": null,
+          "state": "  ",
+          "country": "AS",
+          "climate_site": null,
+          "wfo": "PPG",
+          "tzname": "Pacific/Pago_Pago",
+          "ncdc81": null,
+          "ncei91": null,
+          "ugc_county": null,
+          "ugc_zone": null,
+          "county": null,
+          "sid": "NSTU",
+          "network": "AS_ASOS",
+          "online": true,
+          "synop": 61705,
+          "attributes": {
+            "METAR_RESET_MINUTE": "50",
+            "HASTAF": "1",
+            "GHCNH_ID": "AQW00061705",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -170.7105,
+            -14.331
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network/AZOS.geojson",
+    "features": [
+      {
+        "type": "Feature",
+        "id": "DJT",
+        "properties": {
+          "elevation": 6.0,
+          "sname": "WEST PALM BEACH",
+          "time_domain": "(1938-Now)",
+          "archive_begin": "1938-07-01",
+          "archive_end": null,
+          "state": "FL",
+          "country": "US",
+          "climate_site": "FL9525",
+          "wfo": "MFL",
+          "tzname": "America/New_York",
+          "ncdc81": "USW00012844",
+          "ncei91": "USW00012844",
+          "ugc_county": "FLC099",
+          "ugc_zone": "FLZ068",
+          "county": "Palm Beach",
+          "sid": "DJT",
+          "network": "FL_ASOS",
+          "online": true,
+          "synop": 12844,
+          "attributes": {
+            "HAS1MIN": "1",
+            "METAR_RESET_MINUTE": "53",
+            "HASTAF": "1",
+            "GHCNH_ID": "USW00012844",
+            "HAS_PHOUR": "1",
+            "WAS": "PBI"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -80.0994,
+            26.6847
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "F45",
+        "properties": {
+          "elevation": 8.885464,
+          "sname": "West Palm Beach",
+          "time_domain": "(2018-Now)",
+          "archive_begin": "2018-02-02",
+          "archive_end": null,
+          "state": "FL",
+          "country": "US",
+          "climate_site": "FL9525",
+          "wfo": "MFL",
+          "tzname": "America/New_York",
+          "ncdc81": "USC00086764",
+          "ncei91": "USC00086764",
+          "ugc_county": "FLC099",
+          "ugc_zone": "FLZ067",
+          "county": "Palm Beach",
+          "sid": "F45",
+          "network": "FL_ASOS",
+          "online": true,
+          "synop": null,
+          "attributes": {
+            "METAR_RESET_MINUTE": "0",
+            "GHCNH_ID": "USI0000KF45",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -80.2223,
+            26.8459
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "NSTU",
+        "properties": {
+          "elevation": 3.281094,
+          "sname": "Pago Pago",
+          "time_domain": "(1945-Now)",
+          "archive_begin": "1945-08-01",
+          "archive_end": null,
+          "state": "  ",
+          "country": "AS",
+          "climate_site": null,
+          "wfo": "PPG",
+          "tzname": "Pacific/Pago_Pago",
+          "ncdc81": null,
+          "ncei91": null,
+          "ugc_county": null,
+          "ugc_zone": null,
+          "county": null,
+          "sid": "NSTU",
+          "network": "AS_ASOS",
+          "online": true,
+          "synop": 61705,
+          "attributes": {
+            "METAR_RESET_MINUTE": "50",
+            "HASTAF": "1",
+            "GHCNH_ID": "AQW00061705",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -170.7105,
+            -14.331
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "PSO",
+        "properties": {
+          "elevation": 2336.0,
+          "sname": "Pagosa Springs",
+          "time_domain": "(2009-Now)",
+          "archive_begin": "2009-10-01",
+          "archive_end": null,
+          "state": "CO",
+          "country": "US",
+          "climate_site": "CO3951",
+          "wfo": "GJT",
+          "tzname": "America/Denver",
+          "ncdc81": "USC00056259",
+          "ncei91": "USC00292608",
+          "ugc_county": "COC007",
+          "ugc_zone": "COZ207",
+          "county": "Archuleta",
+          "sid": "PSO",
+          "network": "CO_ASOS",
+          "online": true,
+          "synop": 165,
+          "attributes": {
+            "METAR_RESET_MINUTE": "55",
+            "IS_AWOS": "1",
+            "GHCNH_ID": "USW00000165",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -107.056,
+            37.2862
+          ]
+        }
+      },
+      {
+        "type": "Feature",
+        "id": "SEGS",
+        "properties": {
+          "elevation": 16.0,
+          "sname": "Galapagos",
+          "time_domain": "(1942-Now)",
+          "archive_begin": "1942-08-01",
+          "archive_end": null,
+          "state": null,
+          "country": "EC",
+          "climate_site": null,
+          "wfo": null,
+          "tzname": "Pacific/Galapagos",
+          "ncdc81": null,
+          "ncei91": null,
+          "ugc_county": null,
+          "ugc_zone": null,
+          "county": null,
+          "sid": "SEGS",
+          "network": "EC__ASOS",
+          "online": true,
+          "synop": 99999,
+          "attributes": {
+            "METAR_RESET_MINUTE": "0",
+            "GHCNH_ID": "ECI0000SEGS",
+            "HAS_PHOUR": "1"
+          }
+        },
+        "geometry": {
+          "type": "Point",
+          "coordinates": [
+            -90.2658,
+            -0.4539
+          ]
+        }
+      }
+    ]
+  }
+]

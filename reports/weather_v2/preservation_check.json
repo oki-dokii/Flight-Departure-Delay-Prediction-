@@ -1,0 +1,26 @@
+{
+  "base_revision": "f40a4f88c1f7b491ca196e1f64c8ddc07aa602c5",
+  "protected_paths": [
+    "results",
+    "reports/primary_200k_calibration",
+    "reports/g3_chain_v2",
+    "data/backup_200k",
+    "data/manifests/g3-chain-v2",
+    "data/weather/station_map.csv",
+    "data/weather/weather_manifest.json",
+    "src/inbound.py",
+    "src/final_run.py",
+    "configs",
+    "FREEZE_AND_TEST_RUNBOOK.md",
+    "SPLIT_DESIGN.md"
+  ],
+  "tracked_protected_paths_unchanged": true,
+  "g0_g1_g3_registry_rows_identical": true,
+  "g0_g1_synthetic_feature_values_identical": true,
+  "existing_prediction_files_opened": false,
+  "weather_observation_payloads_opened": false,
+  "primary_model_fits_executed": false,
+  "final_scoring_executed": false,
+  "normalized_weather_builds": "synthetic fixtures only",
+  "release_assets_written": false
+}
