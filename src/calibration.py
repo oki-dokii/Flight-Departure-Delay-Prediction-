@@ -21,6 +21,8 @@ from src.splits import TIME, get_folds
 
 
 def reliability(y, p, days=None, bins=10, bootstrap=200, seed=42):
+    if bins < 1 or bootstrap < 0:
+        raise ValueError('Positive bin count and nonnegative bootstrap count required')
     y, p = np.asarray(y, dtype=float), np.asarray(p, dtype=float)
     if (len(y) == 0 or len(y) != len(p) or not np.isin(y, [0, 1]).all()
             or not np.isfinite(p).all() or ((p < 0) | (p > 1)).any()):
@@ -53,7 +55,7 @@ def reliability(y, p, days=None, bins=10, bootstrap=200, seed=42):
             supported = denominator > 0
             for name, values in [('observed', obs), ('predicted', pred)]:
                 samples = (weights @ values)[supported] / denominator[supported]
-                lo, hi = np.quantile(samples, [.025, .975])
+                lo, hi = np.quantile(samples, [.025, .975]) if len(samples) else (np.nan, np.nan)
                 table.loc[i, name+'_lo'] = lo
                 table.loc[i, name+'_hi'] = hi
             table.loc[i, 'bootstrap_supported'] = int(supported.sum())
@@ -62,6 +64,8 @@ def reliability(y, p, days=None, bins=10, bootstrap=200, seed=42):
 
 
 def calibration_metrics(y, p, base_rate, **kwargs):
+    if not np.isfinite(base_rate) or not 0 <= base_rate <= 1:
+        raise ValueError('Training prevalence must be finite and in [0,1]')
     table = reliability(y, p, **kwargs)
     y, p = np.asarray(y), np.asarray(p)
     brier = float(np.mean((p-y)**2))
