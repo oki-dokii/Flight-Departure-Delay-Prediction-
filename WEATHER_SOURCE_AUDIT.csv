@@ -1,11 +1,14 @@
 column,type,allowed,allowed_6h,allowed_1h,justification
-weather:station,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:obs_time_utc,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:available_at_utc,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-station_map:origin_iata,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-station_map:station_id,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:tmpf,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:sknt,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:gust,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:vsby,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
-weather:p01i,observed-by-T,conditional,conditional,conditional,"A-WEATHER pending: verify station, receipt time, lag and missingness"
+weather:station,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:obs_time_utc,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:available_at_utc,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:issue_time_utc,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:revision_time_utc,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:metar,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+station_map:origin_iata,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+station_map:station_id,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:tmpf,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:sknt,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:gust,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:vsby,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md
+weather:p01i,observed-by-T,conditional,conditional,conditional,weather-v2 exploratory; actual receipt requires evidence; otherwise explicitly assumed obs+lag; issue/revision is not receipt; nullable/trace states; see reports/weather_v2/README.md

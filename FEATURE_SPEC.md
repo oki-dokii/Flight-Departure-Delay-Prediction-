@@ -39,7 +39,7 @@ The hour, day of week and month come from scheduled UTC departure. UTC supplies 
 1. **The Checkpoint Rule:** No event timestamped $> \text{Cutoff}_T(i)$ may enter feature computation for flight $i$.
 2. **Target Self-Exclusion:** Origin airport congestion counts and delay rates over $[\text{Cutoff}_T - 3\text{h}, \text{Cutoff}_T]$ exclude the target flight itself when present in `history_df`, even if it departed unusually early.
 3. **Cancellation Exclusion Rationale:** BTS On-Time records do not timestamp *when* a cancellation decision was announced. Aggregating cancellations by scheduled departure time would leak post-cutoff cancellations, so cancellation rates are excluded.
-4. **Weather Backward `asof` Join (Decision D2):**
+4. **Legacy phase-b-v1 Weather Backward `asof` Join (Decision D2; superseded for new G2 builds by weather-v2 below):**
    - **Source:** Iowa Environmental Mesonet (IEM) ASOS/METAR hourly archive (`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py`), Public Domain / Open Data.
    - **Join Rule:** `pd.merge_asof(..., direction="backward", allow_exact_matches=True)` matching `obs_time_utc <= Cutoff_T` per mapped origin station (`data/weather/station_map.csv`).
    - **Staleness Policy:** Observations older than **6 hours** relative to `Cutoff_T`, or unmapped stations, set `weather_missing = 1` (`uint8`) and leave numeric weather values as `NaN` (imputed fold-locally by downstream pipelines).
@@ -50,10 +50,10 @@ The hour, day of week and month come from scheduled UTC departure. UTC supplies 
 
 ## 4. Assumptions for Person 2 (Audit & Limitations Handoff)
 
-### Weather Availability Assumptions (Decision D2)
+### Legacy Weather Availability Assumptions (Decision D2, original artifacts only)
 1. **Retrospective Archive vs. Live METAR Feed:** Surface observations come from the Iowa Environmental Mesonet (IEM) ASOS/METAR archive (routine hourly METAR + SPECI reports, Public Domain / Open Data). The join uses observation time. Operator receipt time and revision history are unavailable, so weather remains exploratory at both checkpoints.
 2. **Station Mapping & Coverage:** Origin IATA codes are mapped deterministically to ASOS/ICAO stations via OurAirports (`data/weather/station_map.csv`), covering **347 / 349** origins (`99.4%`). Unmapped origins or reports older than **6 hours** (`Cutoff_T - obs_time_utc > 6h`) are explicitly flagged with `weather_missing = 1` and `NaN` numeric values (imputed fold-locally).
-3. **Zero-Imputation of Unreported Gusts/Precip:** When a station files a valid METAR report with wind speed present but no gust field, `wx_wind_gust_kt` is set to `0.0` (meaning no gust reported); similarly, missing `p01i` on a valid report is set to `0.0 mm`.
+3. **Legacy zero filling (not justified for new builds):** When a station files a valid METAR report with wind speed present but no gust field, `wx_wind_gust_kt` is set to `0.0` (meaning no gust reported); similarly, missing `p01i` on a valid report is set to `0.0 mm`.
 
 ### Tail-Chain Analysis Assumptions (Decision D1 Ablation — G3)
 1. **Operational-Feed Assumption:** BTS On-Time records contain the **retrospective final** `Tail_Number` operated for each flight, not a timestamped live dispatch assignment snapshot. **G3** explicitly assumes that the aircraft rotation linking the target flight to its preceding scheduled leg was already known in airline operations systems at checkpoint $T$ ($6\text{h}$ or $1\text{h}$ prior to departure).
@@ -67,3 +67,14 @@ The current G3 implementation follows [the chain contract](reports/g3_chain_v2/c
 Missing and post-checkpoint arrivals both mean unobserved, never confirmed not landed. No prior record means no predecessor in supplied history, not first flight of the day. Airport continuity and unambiguous schedules are required; valid overnight links survive. Missing schedule timestamps suppress arrival-derived values. There is no maximum-age cutoff; old connected legs remain possible and long turnaround support is reported in the development audit.
 
 G0-G2 retain phase-b-v1 definitions. Historical G3 manifests and hashes retain phase-b-v1 identity and must not be interpreted with the new schema. New G3 builds write matrices and their checksum list into `data/processed/phase_b/g3-chain-v2/`, and manifests under `data/manifests/g3-chain-v2/`. The supplied template describes the schema only, not an existing matrix. The old G3 scores (including one-hour AP 0.542) belong to revision c9f5560; no corrected G3 ablation has been run. D1 operational availability remains pending.
+
+
+## Exploratory G2 weather-v2 correction (2026-11-30)
+
+New G2 builds use `src/weather_v2.py` and `src/build_weather_v2.py`, with specification `weather-v2-assumed-{0,15,30,60}m` or separately evidenced actual-receipt mode. The twelve G1 columns are copied unchanged. Five weather numerics plus `weather_missing`, five `<numeric>_missing` flags, `wx_precip_trace` and `wx_gust_not_reported` add thirteen predictors (25 total). Whole-report availability is distinct from per-variable completeness. G3 remains at its existing revision; no corrected G3 schema is introduced.
+
+Explicit numeric zeros remain zeros; unknown precipitation/gust remain null. Trace has null numeric amount and an explicit indicator; no-gust raw wind groups indicate only nonreporting, never measured zero. The compatibility precipitation name denotes since-hourly-reset accumulation, not necessarily rolling one hour. Units, raw report state conventions and source URLs are detailed in [the versioned contract](reports/weather_v2/README.md).
+
+Join only report versions with declared availability <= checkpoint, including equality. Actual mode requires documented receipt evidence. Otherwise availability is explicitly assumed observation time plus latency, postponed by vetted later issue/revision timestamps. These are not measured receipt times. Observation age <= six hours is independently inclusive. Identical duplicates coalesce; conflicting untimed versions and unknown-timing corrections are unavailable. Timed future revisions cannot affect earlier checkpoints.
+
+The bounded raw loader refuses mixed/reserved-period inputs before normalization. Permitted context starts 2024-12-31 12:00 UTC; observations and targets stop before 2025-10-31 UTC. Context is history only. Null imputation remains downstream and training-fold-local. Outputs go to a new weather-v2 directory and never replace G2/G3 legacy artifacts. Current station identity candidates are not measured weather coverage or operational approval; PBI remains unavailable pending historical alias evidence. No corrected weather observations or predictive results exist locally yet. See `reports/weather_v2/development_audit.json` for measured mapping exposure and explicit nulls for unmeasured quantities.

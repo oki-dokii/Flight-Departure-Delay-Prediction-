@@ -85,7 +85,8 @@ def check_final_test_table(text, root=ROOT):
 def artifact_path(root, relative):
     path = (root / relative).resolve()
     allowed = [root / 'reports/tables', root / 'reports/p5_phase_b_pilot']
-    if path.suffix != '.csv' or not any(path.is_relative_to(p.resolve()) for p in allowed):
+    weather_summary = (root / 'reports/weather_v2/mapping_summary.csv').resolve()
+    if path.suffix != '.csv' or not (path == weather_summary or any(path.is_relative_to(p.resolve()) for p in allowed)):
         raise ValueError(f'Not an approved report CSV: {relative}')
     return path
 

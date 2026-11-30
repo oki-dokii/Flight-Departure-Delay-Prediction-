@@ -1,0 +1,128 @@
+{
+  "feature_spec_revision": "weather-v2",
+  "status": "schema_and_policy_only_no_corrected_matrices_exist",
+  "exploratory": true,
+  "operational_availability_approved": false,
+  "predictors": [
+    {
+      "name": "hour_sin",
+      "role": "numeric"
+    },
+    {
+      "name": "hour_cos",
+      "role": "numeric"
+    },
+    {
+      "name": "dow_sin",
+      "role": "numeric"
+    },
+    {
+      "name": "dow_cos",
+      "role": "numeric"
+    },
+    {
+      "name": "month",
+      "role": "numeric"
+    },
+    {
+      "name": "crs_elapsed_min",
+      "role": "numeric"
+    },
+    {
+      "name": "distance",
+      "role": "numeric"
+    },
+    {
+      "name": "carrier",
+      "role": "categorical"
+    },
+    {
+      "name": "origin",
+      "role": "categorical"
+    },
+    {
+      "name": "dest",
+      "role": "categorical"
+    },
+    {
+      "name": "origin_departures_3h",
+      "role": "numeric"
+    },
+    {
+      "name": "origin_late_rate_3h",
+      "role": "numeric"
+    },
+    {
+      "name": "wx_temp_c",
+      "role": "numeric"
+    },
+    {
+      "name": "wx_wind_speed_kt",
+      "role": "numeric"
+    },
+    {
+      "name": "wx_wind_gust_kt",
+      "role": "numeric"
+    },
+    {
+      "name": "wx_visibility_mi",
+      "role": "numeric"
+    },
+    {
+      "name": "wx_precip_1h_mm",
+      "role": "numeric"
+    },
+    {
+      "name": "weather_missing",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_temp_c_missing",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_wind_speed_kt_missing",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_wind_gust_kt_missing",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_visibility_mi_missing",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_precip_1h_mm_missing",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_precip_trace",
+      "role": "indicator"
+    },
+    {
+      "name": "wx_gust_not_reported",
+      "role": "indicator"
+    }
+  ],
+  "checkpoints_minutes": [
+    360,
+    60
+  ],
+  "development_bounds": [
+    "2025-01-01 00:00:00+00:00",
+    "2025-10-31 00:00:00+00:00"
+  ],
+  "context_start_utc": "2024-12-31 12:00:00+00:00",
+  "prespecified_assumed_lags_minutes": [
+    0,
+    15,
+    30,
+    60
+  ],
+  "actual_receipt_evidence": null,
+  "freshness": "observation age <=6h inclusive; independent of latency",
+  "source_documentation": "reports/weather_v2/README.md",
+  "station_map": "reports/weather_v2/station_map.csv",
+  "corrected_results": null
+}
