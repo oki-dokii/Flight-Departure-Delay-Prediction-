@@ -1,14 +1,21 @@
 # Flight Departure Delay Prediction
 
+**Final evaluation completed:** [verified test results](results/g1_200k/final_evaluation/results_summary.md). All 20 model/checkpoint combinations score 1,115,430 eligible holdout flights after refitting on 199,983 development members. Earlier preparation descriptions below are historical; see the test run log for completion.
+
 Predict whether a scheduled flight will leave its gate at least 15 minutes late using information available at a pre-departure checkpoint.
 
 ## Submission materials
+
+The completed submission is on `main`. Start with the [final report](output/pdf/report.pdf), [all validation and test scores](results/g1_200k/final_evaluation/results_summary.md), and [exploratory G3 correction status](reports/g3_chain_v2/README.md).
+
+Download [final prediction evidence](https://github.com/oki-dokii/Flight-Departure-Delay-Prediction-/releases/tag/final-evaluation-2026-11-30) to verify all 20 saved predictions without training or raw BTS files. The archive contains the frozen configuration, original receipts, portable prediction inventory, checksums and a standalone verifier. See [package instructions](results/g1_200k/final_evaluation/SUBMISSION.md).
+
 
 [Project report (PDF)](output/pdf/report.pdf) · [Flight Explorer launch instructions](#flight-explorer-interface) · [200,000-flight validation results](results/g1_200k/results_summary.md)
 
 The primary G1 experiment uses the existing fixed 200,000-flight development cohort, sampled proportionally across January–October 2025. July–October are the four forward-validation months. All ten model configurations share the same targets at six hours and one hour. The linked table reports means and population standard deviations across folds and seeds. The final refit uses its **199,983 eligible development members**, seed 42, and the saved selected recipes; it does not expand fitting to full development. Congestion uses full available operational history, including observable gap events. Flight Explorer's Prediction page replays the separate 20,000-flight pilot, and its Results page includes the 200k benchmark.
 
-The [200k final preparation package](results/g1_200k/final_preparation/README.md) records verified inputs, validation exports, the concrete frozen configuration, development rehearsals and the outstanding team freeze approval. **No held-out final scores or test count are claimed while that approval remains pending.** The test interval stays [2025-11-02, 2026-01-02) UTC. Use the prepared approval-gated execution command from a clean detached execution checkout; preserve any existing final outputs and never rerun completed test predictions to recover a missing summary.
+The [200k final preparation package](results/g1_200k/final_preparation/README.md) records verified inputs, validation exports, the concrete frozen configuration, development rehearsals and the outstanding team freeze approval. That package records the pre-test state; the authorized final run is now complete, with results linked above. The test interval stays [2025-11-02, 2026-01-02) UTC. Preserve the completed final outputs; do not rerun the execution command.
 
 ## Phase A data and evaluation
 
@@ -141,3 +148,7 @@ This reads the selected probabilities without refitting, checks exact validation
 Open [ui/index.html](ui/index.html) in a browser for the offline Flight Explorer. The Prediction page replays paired six-hour and one-hour LightGBM pilot predictions for 8,000 validation flights (four folds, seed 42). Choose a UTC date and flight, select **Predict Delay**, then **Reveal outcome** to compare the saved forecast with the recorded departure. Routes links each city pair to a flight. Results shows the separate full-development feature ablation, and About explains the data and links the report.
 
 The browser dataset joins the seed-42 predictions in `reports/p5_month_pilot/predictions/` to the Phase A development Parquet by flight ID and embeds the comparison metrics from `reports/tables/p3_ablation_results.csv`. No backend, credentials, or live training process is needed.
+
+## Exploratory G3 chain correction
+
+The `codex/g3-chain-correction` branch introduces [chain-v2 semantics](reports/g3_chain_v2/contract.md). Its development support audit is separate from the completed primary G1 experiment. Historical G3 scores and visualizations remain legacy phase-b-v1 results; they do not measure the corrected implementation. No corrected G3 ablation or additional holdout evaluation is claimed.

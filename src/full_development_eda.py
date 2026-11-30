@@ -1,4 +1,4 @@
-"""Describe released development features in bounded memory."""
+"""Legacy phase-b-v1 descriptive analysis only; not chain-v2 evidence."""
 from collections import defaultdict
 from pathlib import Path
 

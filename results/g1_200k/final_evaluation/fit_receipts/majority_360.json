@@ -1,0 +1,18 @@
+{
+  "boosting_selection": null,
+  "checkpoint_minutes": 360,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "model": "majority",
+  "prediction_sha256": "50746c8d97db209742279641e33d52af4833f3a6606db848347bdde931289711",
+  "recipe": {
+    "family": "majority",
+    "parameters": {}
+  },
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "scoring_rows": 1115430,
+  "seconds": 0.23056666701450013,
+  "seed": 42,
+  "status": "predictions_saved",
+  "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+  "training_rows": 199983
+}

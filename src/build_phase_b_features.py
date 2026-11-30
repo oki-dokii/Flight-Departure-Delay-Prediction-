@@ -166,6 +166,14 @@ def build_phase_b_groups(
     sha_entries = []
 
     for group in groups:
+        from src.inbound import REVISION as G3_REVISION
+        group_revision = G3_REVISION if group == "G3" else REVISION
+        group_out = out_base / G3_REVISION if group == "G3" else out_base
+        group_manifests = MANIFEST_DIR / G3_REVISION if group == "G3" else MANIFEST_DIR
+        if group == "G3" and group_out.exists():
+            raise FileExistsError("Preserve existing chain-v2 matrices; choose a new output directory")
+        group_manifests.mkdir(parents=True, exist_ok=True)
+        group_checks = []
         predictors = GROUP_PREDICTORS[group]
         feature_cols = [p["name"] for p in predictors]
         checkpoints_manifest = []
@@ -187,11 +195,13 @@ def build_phase_b_groups(
             X_out = X[feature_cols].copy()
             X_out.insert(0, FLIGHT_ID, target_df.index.astype("string").values)
 
-            out_path = out_base / f"features_{group}_{minutes}m.parquet"
-            _write_checkpoint_parquet(X_out, out_path, minutes, RELEASE, REVISION)
+            out_path = group_out / f"features_{group}_{minutes}m.parquet"
+            _write_checkpoint_parquet(X_out, out_path, minutes, RELEASE, group_revision)
             digest = file_sha256(out_path)
             rel_out = str(out_path.relative_to(ROOT))
-            sha_entries.append(f"{digest}  {rel_out}")
+            group_checks.append(f"{digest}  {rel_out}")
+            if group != "G3":
+                sha_entries.append(f"{digest}  {rel_out}")
             print(f"  Saved {rel_out} ({len(X_out):,} rows, {X_out.shape[1]} cols) in {time.time() - cp_start:.2f}s.")
 
             checkpoints_manifest.append({
@@ -206,12 +216,14 @@ def build_phase_b_groups(
                 "path": source_meta_rel,
                 "release": RELEASE,
             },
-            "feature_spec_revision": REVISION,
+            "feature_spec_revision": group_revision,
             "checkpoints": checkpoints_manifest,
             "predictors": predictors,
             "history_provenance": provenance,
         }
-        manifest_path = MANIFEST_DIR / f"{manifest_prefix}_{group}.json"
+        if group == "G3":
+            (group_out / "SHA256SUMS").write_text("\n".join(group_checks) + "\n")
+        manifest_path = group_manifests / f"{manifest_prefix}_{group}.json"
         manifest_path.write_text(json.dumps(manifest_doc, indent=2) + "\n")
         print(f"Wrote manifest {manifest_path.relative_to(ROOT)}")
 

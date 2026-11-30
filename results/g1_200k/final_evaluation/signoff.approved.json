@@ -1,0 +1,10 @@
+{
+  "approved_at_utc": "2026-11-29T14:06:44.807516+00:00",
+  "approved_by": "Dayal Gupta (user instruction in this chat)",
+  "authorize_holdout_access": true,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "experiment": "fixed_200k_G1_full_holdout",
+  "frozen_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "team_freeze_approved": true,
+  "authorization_basis": "User explicitly requested completion of final freeze approval, actual holdout predictions, independently rebuilt metrics and exact eligible test count. Recorded by Codex; no other team member signatures asserted."
+}

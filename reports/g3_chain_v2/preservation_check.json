@@ -1,0 +1,38 @@
+{
+  "protected_files": 67,
+  "hashes_unchanged": true,
+  "baseline_revision": "a165c27",
+  "feature_checks": [
+    {
+      "group": "G0",
+      "checkpoint_minutes": 60,
+      "identical_to_frozen_source": true
+    },
+    {
+      "group": "G1",
+      "checkpoint_minutes": 60,
+      "identical_to_frozen_source": true
+    },
+    {
+      "group": "G2",
+      "checkpoint_minutes": 60,
+      "identical_to_frozen_source": true
+    },
+    {
+      "group": "G0",
+      "checkpoint_minutes": 360,
+      "identical_to_frozen_source": true
+    },
+    {
+      "group": "G1",
+      "checkpoint_minutes": 360,
+      "identical_to_frozen_source": true
+    },
+    {
+      "group": "G2",
+      "checkpoint_minutes": 360,
+      "identical_to_frozen_source": true
+    }
+  ],
+  "holdout_accessed": false
+}

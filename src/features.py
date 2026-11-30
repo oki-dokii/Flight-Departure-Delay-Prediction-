@@ -7,7 +7,7 @@ Feature Groups:
     G0: Static schedule, calendar, and route (10 predictors)
     G1: G0 + origin airport 3h congestion (12 predictors, Phase A audited set)
     G2: G1 + origin surface weather via backward asof join <= cutoff (18 predictors, Phase B primary)
-    G3: G2 + inbound aircraft chain via Tail_Number (24 predictors, Decision D1 ablation)
+    G3: G2 + inbound aircraft chain via Tail_Number (29 predictors, chain-v2 Decision D1 ablation)
 
 Guarantees:
 1. Positional index invariance: output X has identical index and row order to input df.
@@ -60,14 +60,7 @@ WEATHER_PREDICTORS: List[Dict[str, str]] = [
     {"name": "weather_missing", "role": "indicator"},
 ]
 
-EXPERIMENTAL_TAIL_PREDICTORS: List[Dict[str, str]] = [
-    {"name": "inbound_missing_no_tail", "role": "indicator"},
-    {"name": "inbound_first_leg_of_day", "role": "indicator"},
-    {"name": "inbound_not_landed_by_T", "role": "indicator"},
-    {"name": "inbound_arrival_delay_min", "role": "numeric"},
-    {"name": "turnaround_buffer_min", "role": "numeric"},
-    {"name": "inbound_prior_late", "role": "indicator"},
-]
+from src.inbound import PREDICTORS as EXPERIMENTAL_TAIL_PREDICTORS
 
 G1_PREDICTORS: List[Dict[str, str]] = G0_PREDICTORS + CONGESTION_PREDICTORS
 G2_PREDICTORS: List[Dict[str, str]] = G1_PREDICTORS + WEATHER_PREDICTORS
@@ -353,80 +346,9 @@ def _add_inbound_chain_features(
     X: pd.DataFrame,
     history_df: Optional[pd.DataFrame] = None,
 ) -> pd.DataFrame:
-    """Compute previous leg status and arrival delay strictly bounded by cutoff."""
-    tail_col = "Tail_Number"
-    missing_tail_col = "tail_number_missing"
-    sched_arr_col = "scheduled_arrival_utc"
-    act_arr_col = "actual_arrival_utc"
-
-    pool = df if history_df is None else history_df
-    has_tail_data = tail_col in pool.columns and missing_tail_col in pool.columns
-    if not has_tail_data:
-        X["inbound_missing_no_tail"] = np.uint8(1)
-        X["inbound_first_leg_of_day"] = np.uint8(0)
-        X["inbound_not_landed_by_T"] = np.uint8(0)
-        X["inbound_arrival_delay_min"] = np.float32(0.0)
-        X["turnaround_buffer_min"] = np.float32(np.nan)
-        X["inbound_prior_late"] = np.uint8(0)
-        return X
-
-    tail_series = pool[tail_col].astype("string").str.strip().replace("", pd.NA)
-    is_tail_missing = pool[missing_tail_col].astype(bool) | tail_series.isna()
-
-    chain = pd.DataFrame({
-        "tail": tail_series,
-        "sched_dep": pool[TIME],
-        "sched_arr": pool[sched_arr_col] if sched_arr_col in pool.columns else pool[TIME],
-        "act_arr": pool[act_arr_col] if act_arr_col in pool.columns else pd.Series(pd.NaT, index=pool.index),
-        "late": pool["LATE"] if "LATE" in pool.columns else pd.Series(0, index=pool.index),
-    }, index=pool.index)
-
-    valid_tail_mask = ~is_tail_missing
-    valid_chain = chain.loc[valid_tail_mask].sort_values(["tail", "sched_dep"])
-
-    grouped = valid_chain.groupby("tail", observed=True)
-    prev_sched_dep = grouped["sched_dep"].shift(1)
-    prev_sched_arr = grouped["sched_arr"].shift(1)
-    prev_act_arr = grouped["act_arr"].shift(1)
-    prev_late = grouped["late"].shift(1)
-
-    target_tails = df[tail_col].astype("string").str.strip().replace("", pd.NA)
-    target_tail_missing = df[missing_tail_col].astype(bool) | target_tails.isna()
-
-    aligned_prev_sched_dep = prev_sched_dep.reindex(df.index)
-    aligned_prev_sched_arr = prev_sched_arr.reindex(df.index)
-    aligned_prev_act_arr = prev_act_arr.reindex(df.index)
-    aligned_prev_late = prev_late.reindex(df.index)
-
-    state_no_tail = target_tail_missing
-    state_first_leg = (~state_no_tail) & aligned_prev_sched_dep.isna()
-    state_not_landed = (
-        (~state_no_tail)
-        & (~state_first_leg)
-        & (aligned_prev_act_arr.isna() | (aligned_prev_act_arr > cutoff))
-    )
-    state_landed_known = (~state_no_tail) & (~state_first_leg) & (~state_not_landed)
-
-    X["inbound_missing_no_tail"] = state_no_tail.astype("uint8")
-    X["inbound_first_leg_of_day"] = state_first_leg.astype("uint8")
-    X["inbound_not_landed_by_T"] = state_not_landed.astype("uint8")
-
-    raw_arrival_delay = (
-        (aligned_prev_act_arr - aligned_prev_sched_arr).dt.total_seconds() / 60.0
-    ).fillna(0.0)
-    X["inbound_arrival_delay_min"] = (
-        raw_arrival_delay.where(state_landed_known, other=0.0).astype("float32")
-    )
-
-    raw_turnaround = (
-        (df[TIME] - aligned_prev_act_arr).dt.total_seconds() / 60.0
-    )
-    X["turnaround_buffer_min"] = (
-        raw_turnaround.where(state_landed_known, other=np.nan).astype("float32")
-    )
-
-    X["inbound_prior_late"] = (
-        aligned_prev_late.where(state_landed_known, other=0).fillna(0).astype("uint8")
-    )
-
+    """Attach chain-v2 outputs; other groups are unaffected."""
+    from src.inbound import inbound_features
+    features = inbound_features(df, cutoff, None if history_df is df else history_df)
+    for col in features:
+        X[col] = features[col]
     return X

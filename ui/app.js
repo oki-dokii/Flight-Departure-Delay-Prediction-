@@ -71,7 +71,7 @@ function results() {
   layout('<h1>Compare Results</h1><label for="metric">Validation metric</label><select id="metric"><option value="pr_auc_mean">Average precision</option><option value="roc_auc_mean">ROC-AUC</option></select><p class="note">Four chronological folds and three seeds per checkpoint.</p>',
     panel("Model comparison","200,000-flight G1 validation",'<div class="body" id="subset"></div>') +
     panel("Feature comparison","Full-development LightGBM ablation",'<div class="body" id="scores"></div>'));
-  const labels=["Schedule and route","+ Origin congestion","+ Surface weather","+ Inbound aircraft"];
+  const labels=["Schedule and route","+ Origin congestion","+ Surface weather","+ Inbound aircraft (legacy chain)"];
   function update() {
     const column = metric === "pr_auc_mean" ? 2 : 1;
     const body = SUBSET_RESULTS.map(row =>

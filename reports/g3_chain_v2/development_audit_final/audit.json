@@ -1,0 +1,12 @@
+{
+  "revision": "g3-chain-v2",
+  "rows": 5749041,
+  "source": "data/processed/flights_development_phase_b.parquet",
+  "source_sha256": "3d406cd1331509abcec7bfa35c5ff142b3fe3075d30c3833709b5fec826622ba",
+  "source_code_sha256": {
+    "src/inbound.py": "c49552b6d3bacd2ae669db3e417c63e0431543eace38cc632868318fb90dbb69",
+    "src/audit_inbound.py": "9dee7447c9b006bd305544e505fe951cffe090466c7fd07239b2033f4528c034"
+  },
+  "holdout_accessed": false,
+  "ablation_rerun": false
+}

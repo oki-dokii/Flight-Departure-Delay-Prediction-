@@ -22,6 +22,8 @@ The feature pipeline (\texttt{src/features.py} and \texttt{src/weather.py}) enfo
 \end{itemize}
 
 \subsection{Feature-Group Ablation Analysis}
+\paragraph{Legacy G3 evidence.} The G3 rows and figure below use the original phase-b-v1 implementation at revision c9f5560. Chain-v2 now checks airport continuity and ambiguous ordering, distinguishes unavailable history states, and leaves unavailable arrival values null. The old one-hour G3 AP of 0.542 is not validated performance of the correction. No corrected G3 ablation has been rerun; G0--G2 rows retain their original meaning. Live tail-assignment availability remains unverified. See \texttt{reports/g3\_chain\_v2/contract.md}.
+
 \textbf{Full-development validation.} G0 is the schedule baseline and G1 is the primary benchmark. G2 and G3 are exploratory. Weather observations have measurement timestamps, but the archive does not establish when operators received the reports. The tail-chain comparison additionally assumes that operators knew the aircraft assignment at the checkpoint. To quantify how much predictive signal each information source contributes across horizons, we evaluated four nested feature groups (\textbf{G0}: schedule/route; \textbf{G1}: $+$ 3h origin congestion; \textbf{G2}: $+$ origin surface weather; \textbf{G3}: $+$ inbound tail chain) using a fixed LightGBM pipeline at feature-code revision \texttt{c9f5560} across all 4 rolling validation folds and 3 seeds ($42, 73, 101$). Spreads are reported as population standard deviation ($\text{ddof}=0$) matching the project evaluation harness.
 
 \begin{table}[h]
@@ -49,6 +51,6 @@ At $T = 6\text{h}$, origin congestion provides a modest $+0.014$ PR-AUC gain ove
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.88\linewidth]{figures/p3_ablation_chart.png}
-\caption{Full-development validation average precision across feature groups G0--G3 at the 6h and 1h checkpoints.}
+\caption{Legacy full-development validation average precision across feature groups G0--G3 (G3 predates chain-v2) at the 6h and 1h checkpoints.}
 \label{fig:p3-ablation}
 \end{figure}

@@ -28,7 +28,7 @@ Each feature group is exported as paired 360m and 60m Parquets with its own mani
 | **G0** | `hour_sin`, `hour_cos`, `dow_sin`, `dow_cos`, `month`, `crs_elapsed_min`, `distance`, `carrier`, `origin`, `dest` | 10 | Schedule baseline |
 | **G1** | **G0** + `origin_departures_3h`, `origin_late_rate_3h` | 12 | Primary benchmark |
 | **G2** | **G1** + `wx_temp_c`, `wx_wind_speed_kt`, `wx_wind_gust_kt`, `wx_visibility_mi`, `wx_precip_1h_mm`, `weather_missing` | 18 | Exploratory weather ablation |
-| **G3** | **G2** + `inbound_missing_no_tail`, `inbound_first_leg_of_day`, `inbound_not_landed_by_T`, `inbound_arrival_delay_min`, `turnaround_buffer_min`, `inbound_prior_late` | 24 | Exploratory tail-chain ablation |
+| **G3 v2** | **G2** + eight explicit chain-state indicators and three nullable numeric features (see contract below) | 29 | Exploratory; `g3-chain-v2` |
 
 ---
 
@@ -58,4 +58,12 @@ The hour, day of week and month come from scheduled UTC departure. UTC supplies 
 ### Tail-Chain Analysis Assumptions (Decision D1 Ablation — G3)
 1. **Operational-Feed Assumption:** BTS On-Time records contain the **retrospective final** `Tail_Number` operated for each flight, not a timestamped live dispatch assignment snapshot. **G3** explicitly assumes that the aircraft rotation linking the target flight to its preceding scheduled leg was already known in airline operations systems at checkpoint $T$ ($6\text{h}$ or $1\text{h}$ prior to departure).
 2. **Last-Minute Tail Swaps:** If an airline swapped aircraft within 6h/1h of departure, BTS records only the final airframe. Because live swap timestamps are absent from BTS, G3 measures the incremental value of rotation information under that assignment assumption. G1 supplies the primary result.
-3. **Prior-Leg Observability & Arrival-Clock Audit:** G3 is built exclusively on P1's arrival-audited `flights_development_phase_b.parquet` (where 232 mismatched destination-local arrival clocks are masked to `null`). Prior-leg `actual_arrival_utc` and `LATE` are exposed **only** when `actual_arrival_utc <= Cutoff_T`; airborne, diverted, or masked-clock inbound legs trigger `inbound_not_landed_by_T = 1` with zeroed delay and `NaN` turnaround buffer.
+3. **Legacy phase-b-v1 behavior (superseded, not chain-v2):** G3 is built exclusively on P1's arrival-audited `flights_development_phase_b.parquet` (where 232 mismatched destination-local arrival clocks are masked to `null`). Prior-leg `actual_arrival_utc` and `LATE` are exposed **only** when `actual_arrival_utc <= Cutoff_T`; airborne, diverted, or masked-clock inbound legs trigger `inbound_not_landed_by_T = 1` with zeroed delay and `NaN` turnaround buffer.
+
+## G3 chain-v2 correction
+
+The current G3 implementation follows [the chain contract](reports/g3_chain_v2/contract.md). Its eight mutually exclusive indicators are `inbound_missing_no_tail`, `inbound_no_prior_record`, `inbound_ambiguous_order`, `inbound_broken_continuity`, `inbound_invalid_schedule`, `inbound_arrival_unobserved`, `inbound_invalid_observed_event` and `inbound_arrival_known`. The three numerics are `inbound_arrival_delay_min`, `turnaround_buffer_min` and nullable numeric `inbound_prior_late`.
+
+Missing and post-checkpoint arrivals both mean unobserved, never confirmed not landed. No prior record means no predecessor in supplied history, not first flight of the day. Airport continuity and unambiguous schedules are required; valid overnight links survive. Missing schedule timestamps suppress arrival-derived values. There is no maximum-age cutoff; old connected legs remain possible and long turnaround support is reported in the development audit.
+
+G0-G2 retain phase-b-v1 definitions. Historical G3 manifests and hashes retain phase-b-v1 identity and must not be interpreted with the new schema. New G3 builds write matrices and their checksum list into `data/processed/phase_b/g3-chain-v2/`, and manifests under `data/manifests/g3-chain-v2/`. The supplied template describes the schema only, not an existing matrix. The old G3 scores (including one-hour AP 0.542) belong to revision c9f5560; no corrected G3 ablation has been run. D1 operational availability remains pending.

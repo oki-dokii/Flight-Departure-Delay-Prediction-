@@ -1,0 +1,55 @@
+{
+  "boosting_selection": {
+    "boundary_utc": "2025-10-17 00:00:00+00:00",
+    "inner_training_ids_sha256": "f00f3c0338ae0568bc362348aaf39114db85753a84b01b09379bbbe140f49eb9",
+    "inner_training_rows": 189735,
+    "policy": {
+      "candidate_rounds": [
+        10,
+        30,
+        60
+      ],
+      "gap_days": 1,
+      "metric": "average_precision",
+      "refit_on_all_eligible_training_rows": true,
+      "stop_at_first_non_improvement": true,
+      "trailing_days": 14
+    },
+    "selected_rounds": 60,
+    "trailing_validation_ids_sha256": "6d65dfab440f9c5ff9320cccfef307b12a962891582186d1499868d143a50d59",
+    "trailing_validation_rows": 9563,
+    "trials": [
+      {
+        "average_precision": 0.25420990881170613,
+        "rounds": 10
+      },
+      {
+        "average_precision": 0.29933632028970036,
+        "rounds": 30
+      },
+      {
+        "average_precision": 0.3291660162530128,
+        "rounds": 60
+      }
+    ]
+  },
+  "checkpoint_minutes": 360,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "model": "adaboost",
+  "prediction_sha256": "a173397854f4ad1b280dde79a21e5861bcf65d1af8e5d0fe34db7f3a174dfb88",
+  "recipe": {
+    "native": false,
+    "parameters": {
+      "estimator__max_depth": 2,
+      "learning_rate": 0.1
+    },
+    "rounds": "training_selected"
+  },
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "scoring_rows": 1115430,
+  "seconds": 28.947491583006922,
+  "seed": 42,
+  "status": "predictions_saved",
+  "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+  "training_rows": 199983
+}

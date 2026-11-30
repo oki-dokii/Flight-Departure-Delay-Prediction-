@@ -33,11 +33,20 @@ GROUP_LABELS = {
 }
 
 
-def run_ablation(groups: List[str]) -> None:
+def run_ablation(groups: List[str], manifest_dir=MANIFEST_DIR, output=None) -> None:
+    tables = output / "tables" if output else TABLES_DIR
+    figures = output / "figures" if output else FIGURES_DIR
+    if (tables / "p3_ablation_runs.csv").exists():
+        raise FileExistsError("Preserve existing ablation scores; choose a new --output directory")
+    # Validate every definition before fitting any group.
+    for group in groups:
+        inputs = read_manifest(manifest_dir / f"manifest_{group}.json")
+        if group == "G3" and (inputs.revision != "g3-chain-v2" or output is None):
+            raise ValueError("Corrected G3 requires g3-chain-v2 matrices and an explicit new --output directory")
     all_runs = []
 
     for group in groups:
-        manifest_path = MANIFEST_DIR / f"manifest_{group}.json"
+        manifest_path = manifest_dir / f"manifest_{group}.json"
         inputs = read_manifest(manifest_path)
         development = paired_metadata(inputs)
 
@@ -60,10 +69,10 @@ def run_ablation(groups: List[str]) -> None:
             print(f"  {group} @ {cp.minutes}m -> PR-AUC={mean_pr:.4f}, ROC-AUC={mean_roc:.4f}")
 
     df_runs = pd.concat(all_runs, ignore_index=True)
-    TABLES_DIR.mkdir(parents=True, exist_ok=True)
-    FIGURES_DIR.mkdir(parents=True, exist_ok=True)
+    tables.mkdir(parents=True, exist_ok=True)
+    figures.mkdir(parents=True, exist_ok=True)
 
-    runs_path = TABLES_DIR / "p3_ablation_runs.csv"
+    runs_path = tables / "p3_ablation_runs.csv"
     df_runs.to_csv(runs_path, index=False)
 
     summary_df = (
@@ -79,7 +88,7 @@ def run_ablation(groups: List[str]) -> None:
         )
         .reset_index()
     )
-    summary_path = TABLES_DIR / "p3_ablation_results.csv"
+    summary_path = tables / "p3_ablation_results.csv"
     summary_df.to_csv(summary_path, index=False)
     print(f"\nSaved ablation summary (ddof=0, revision={summary_df['feature_code_revision'].iloc[0]}) "
           f"to {summary_path.relative_to(ROOT)}")
@@ -103,7 +112,7 @@ def run_ablation(groups: List[str]) -> None:
                     "feature_code_revision": by_group.loc[g_curr, "feature_code_revision"],
                 })
     deltas_df = pd.DataFrame(delta_rows)
-    deltas_path = TABLES_DIR / "p3_ablation_deltas.csv"
+    deltas_path = tables / "p3_ablation_deltas.csv"
     deltas_df.to_csv(deltas_path, index=False)
     print(f"Saved incremental deltas to {deltas_path.relative_to(ROOT)}")
 
@@ -143,7 +152,7 @@ def run_ablation(groups: List[str]) -> None:
         ax.annotate(f"{h:.3f}", (bar.get_x() + bar.get_width() / 2, h),
                     xytext=(0, 4), textcoords="offset points", ha="center", va="bottom", fontsize=8)
     fig.tight_layout()
-    fig_path = FIGURES_DIR / "p3_ablation_chart.png"
+    fig_path = figures / "p3_ablation_chart.png"
     fig.savefig(fig_path, dpi=180)
     plt.close(fig)
     print(f"Saved ablation figure to {fig_path.relative_to(ROOT)}")
@@ -152,8 +161,10 @@ def run_ablation(groups: List[str]) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--groups", nargs="+", default=["G0", "G1", "G2", "G3"])
+    parser.add_argument("--manifest-dir", type=Path, default=MANIFEST_DIR)
+    parser.add_argument("--output", type=Path, help="New corrected experiment directory")
     args = parser.parse_args()
-    run_ablation(args.groups)
+    run_ablation(args.groups, args.manifest_dir, args.output)
 
 
 if __name__ == "__main__":

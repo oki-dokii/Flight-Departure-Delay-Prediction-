@@ -1,0 +1,145 @@
+Ready: airports.csv
+Ready: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_10.zip
+Ready: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_11.zip
+Ready: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_12.zip
+{"2025-10": {"input": 605844, "exact_duplicates": {"before": 605844, "after": 605844}, "cancelled_or_unknown": {"before": 605844, "after": 602640}, "diverted_retained_before_time_checks": 1070, "unknown_origin_zone": {"before": 602640, "after": 602640}, "invalid_or_missing_departure_fields": {"before": 602640, "after": 602640}, "unresolved_or_inconsistent_departure_time": {"before": 602640, "after": 602640}, "outside_date_window": {"before": 602640, "after": 20038}, "missing_tail_retained": 0, "diverted_retained": 36}}
+{"2025-11": {"input": 570550, "exact_duplicates": {"before": 570550, "after": 570550}, "cancelled_or_unknown": {"before": 570550, "after": 556355}, "diverted_retained_before_time_checks": 1059, "unknown_origin_zone": {"before": 556355, "after": 556355}, "invalid_or_missing_departure_fields": {"before": 556355, "after": 556355}, "unresolved_or_inconsistent_departure_time": {"before": 556355, "after": 556347}, "outside_date_window": {"before": 556347, "after": 556347}, "missing_tail_retained": 0, "diverted_retained": 1059}}
+{"2025-12": {"input": 582304, "exact_duplicates": {"before": 582304, "after": 582304}, "cancelled_or_unknown": {"before": 582304, "after": 573303}, "diverted_retained_before_time_checks": 1379, "unknown_origin_zone": {"before": 573303, "after": 573303}, "invalid_or_missing_departure_fields": {"before": 573303, "after": 573303}, "unresolved_or_inconsistent_departure_time": {"before": 573303, "after": 573303}, "outside_date_window": {"before": 573303, "after": 573303}, "missing_tail_retained": 0, "diverted_retained": 1379}}
+Loading development dataset from /Users/dayalgupta/Desktop/flight-final-200k-execution/data/processed/flights_development_phase_b.parquet (9 columns)...
+Loaded 5,749,041 development rows in 5.23s.
+Loading holdout dataset from /Users/dayalgupta/Desktop/flight-final-200k-execution/data/processed/final_inputs_200k/flights_holdout.parquet...
+Holdout mode: 1,115,433 target rows, 6,898,729 G1 history rows.
+
+[G1 @ 360m] Building 12 features for 1,115,433 rows...
+  Saved data/processed/phase_b/holdout/features_G1_360m.parquet (1,115,433 rows, 13 cols) in 7.11s.
+
+[G1 @ 60m] Building 12 features for 1,115,433 rows...
+  Saved data/processed/phase_b/holdout/features_G1_60m.parquet (1,115,433 rows, 13 cols) in 7.16s.
+Wrote manifest data/manifests/holdout_manifest_G1.json
+
+Done in 23.43s.
+final: majority/360 complete (0.4s)
+final: decision_tree/360 complete (3.6s)
+final: random_forest/360 complete (54.7s)
+final: pca_rf_control/360 complete (56.5s)
+final: pca_rf/360 complete (171.2s)
+final: adaboost/360 complete (29.1s)
+final: gradient_boosting/360 complete (24.3s)
+final: xgboost/360 complete (6.7s)
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+final: lightgbm/360 complete (8.3s)
+final: catboost/360 complete (9.0s)
+final: majority/60 complete (0.3s)
+final: decision_tree/60 complete (3.6s)
+final: random_forest/60 complete (225.4s)
+final: pca_rf_control/60 complete (247.9s)
+final: pca_rf/60 complete (352.3s)
+final: adaboost/60 complete (20.8s)
+final: gradient_boosting/60 complete (25.8s)
+final: xgboost/60 complete (6.9s)
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+/Users/dayalgupta/Desktop/Flight-Departure-Delay-Prediction-/.venv/lib/python3.12/site-packages/sklearn/utils/validation.py:2739: UserWarning: X does not have valid feature names, but LGBMClassifier was fitted with feature names
+  warnings.warn(
+final: lightgbm/60 complete (8.2s)
+final: catboost/60 complete (9.5s)
+Completed one final execution; independent metrics: /Users/dayalgupta/Desktop/flight-final-200k-execution/results/g1_200k/final_scores_rebuilt.csv

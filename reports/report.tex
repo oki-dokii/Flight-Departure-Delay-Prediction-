@@ -21,10 +21,11 @@
   }{}%
 }
 \title{Flight Departure Delay Prediction}
-\author{Phase B team report; P2 audit and analysis contribution}
+\author{Project team report}
+\date{November 29, 2026}
 \begin{document}
 \maketitle
-\paragraph{Evidence labels and freeze.} \textbf{Pilot} marks sampled development experiments. \textbf{Full-development validation} marks the complete development cohort and its eligible forward-validation folds; descriptive statistics are not model scores. \textbf{Held-out test} is closed, with all score cells blank. Dates, checkpoint definitions, units, thresholds and audit metadata are protocol details rather than performance estimates. This update uses committed tables and figures only; it performs no training and does not open holdout files.
+\paragraph{Evidence labels and freeze.} \textbf{Pilot} marks sampled development experiments. \textbf{Full-development validation} marks the complete development cohort and its eligible forward-validation folds; descriptive statistics are not model scores. \textbf{Held-out test} reports the single frozen G1 evaluation completed on November 29, 2026. It scores 1,115,430 eligible flights after refitting on 199,983 development members. Dates, checkpoint definitions, units, thresholds and audit metadata are protocol details rather than performance estimates. The final model configurations were frozen before test access; this report update reads verified result artifacts and performs no further fitting or scoring.
 \section{Problem and checkpoints}
 The target is \(\mathrm{LATE}=1\) when gate departure occurs at least 15 minutes after its scheduled gate departure. Takeoff delay is a different outcome. We predict at 360 minutes (six hours) and 60 minutes (one hour) before scheduled UTC gate departure. Every input must be available at or before that flight's checkpoint; ambiguous availability is blocked. Both horizons use the same eligible flights still awaiting departure at the one-hour checkpoint. The repository is \url{https://github.com/oki-dokii/Flight-Departure-Delay-Prediction-}.
 \section{Dataset and EDA}
@@ -54,11 +55,11 @@ This describes retrospective completeness, not aircraft assignment availability 
 \textbf{Full-development validation (audit).}
 P1 owns cleaning and UTC facts. The documented pipeline removes exact duplicates, cancellations or unknown cancellation status, unmatched origin zones and unusable departure fields; it retains diverted flights with usable departures and preserves missing tails explicitly. It interprets BTS local FlightDate and HHMM using the origin zone, treating 2400 as next midnight. TimezoneFinder 6.5.9 and tzdata 2025.2 are pinned. DepDelay supplies elapsed time to reconstruct actual departure and the published actual local clock is checked separately. Equality of reconstructed UTC delay with DepDelay is partly by construction, not independent validation.
 
-\textbf{A-SCHED} assumes schedule timestamps are correct and known at T. A computation over development local scheduled clocks finds zero ambiguous fall-back rows; the conservative union of US-origin timezone ambiguity sets is empty. Thus the outcome-assisted branch cannot choose between distinct schedule instants for these development rows. The assumption does not validate retrospective schedule versioning or the closed test window: local 01:00--01:59 on November 2 can have two readings in DST-observing origins, and the cleaner excludes ambiguous scheduled wall clocks before validating the actual clock.
+\textbf{A-SCHED} assumes schedule timestamps are correct and known at T. A computation over development local scheduled clocks finds zero ambiguous fall-back rows; the conservative union of US-origin timezone ambiguity sets is empty. Thus the outcome-assisted branch cannot choose between distinct schedule instants for these development rows. The assumption does not validate retrospective schedule versioning or retrospective test schedules: local 01:00--01:59 on November 2 can have two readings in DST-observing origins, and the cleaner excludes ambiguous scheduled wall clocks before validating the actual clock.
 
-The committed arrival checks record 153 scheduled-arrival clock mismatches, 79 actual-arrival mismatches and 16,783 actual arrivals unavailable for comparison. P1's Phase B copy masks mismatched timestamps; that masking is not present in P2's analyzed Phase A file. No raw ZIPs or test-period flight records were opened.
+The committed arrival checks record 153 scheduled-arrival clock mismatches, 79 actual-arrival mismatches and 16,783 actual arrivals unavailable for comparison. P1's Phase B copy masks mismatched timestamps; that masking is not present in P2's analyzed Phase A file. These development audits preceded test access. Reserved October--December archives were subsequently opened only for the authorized frozen final preparation and scoring.
 \section{Split design and evaluation}
-Four expanding training windows validate on July, August, September and October. Both scheduled and observed training departures must precede the cutoff one day before validation begins. All selection uses \texttt{get\_folds()} positional indices with \texttt{.iloc}. Preprocessing is fitted within the training draw. Development uses scheduled UTC times in [2025-01-01, 2025-10-31); the following 48 hours are excluded. The closed test begins \textbf{2025-11-02 00:00 UTC}. Its count and metrics are pending P1's single final run after freeze.
+Four expanding training windows validate on July, August, September and October. Both scheduled and observed training departures must precede the cutoff one day before validation begins. All selection uses \texttt{get\_folds()} positional indices with \texttt{.iloc}. Preprocessing is fitted within the training draw. Development uses scheduled UTC times in [2025-01-01, 2025-10-31); the following 48 hours are excluded. The held-out test covers \textbf{[2025-11-02 00:00 UTC, 2026-01-02 00:00 UTC)}. After cleaning and the common one-hour eligibility filter, 1,115,430 flights are scored at both checkpoints. The 48-hour gap is excluded from fitting and evaluation; observable gap events remain available as history.
 
 Seeds 42, 73 and 101 vary common month-stratified training draws (about 90\% of available training flights, capped at about 500,000). Validation retains all eligible rows in the declared cohort. PR-AUC means average precision and is the selection metric; ROC-AUC is reported alongside it. The harness reports population standard deviation (ddof=0) across four folds times three seeds. That pooled spread mostly reflects fold drift, so P2 also exports within-fold between-seed spread. Pilot and full-population results are kept explicitly separate.
 \section{Column audit}
@@ -194,7 +195,7 @@ numeric scaling as the forest PCA arm.
 At the one-hour checkpoint, the unpruned G1 decision tree with maximum
 depth 12 and a minimum leaf size of 50 led the completed initial structures
 with mean AP 0.3981. The candidate used sampled training draws.
-Final G1 selection and full-fold refit evidence remain pending.
+These full-development screening results are auxiliary; the completed primary fixed-200k G1 selection and final evaluation are reported in Section~\ref{sec:final-test}.
 \href{https://github.com/oki-dokii/Flight-Departure-Delay-Prediction-/blob/4780bd7c656e486e4710066c89c7601de3d15b7b/reports/p4_phase_b_full/G1/decision_tree_screen_60m.csv}{Pinned G1 screening scores}.
 
 \subsection{Pilot --- classical comparison}
@@ -279,9 +280,9 @@ We sampled eligible targets without replacement, proportionally by UTC month, fr
 
 The validation months contain 21,430, 20,762, 19,478 and 20,353 targets, respectively. During tuning, seeds vary training draws and may vary the estimator. Selected full-fold refits use the same eligible training targets for each seed within a fold. The reported spread measures variation conditional on one cohort draw. For selected LightGBM, the three seeds gave identical AP to reported precision within each month. Its AP spread therefore reflects differences between months. Sensitivity to drawing a different cohort remains unmeasured.
 
-The subset ran at \texttt{c548988} and the full-scale queue at \texttt{4780bd7}. Those revisions share model, split and feature code, but use different training populations and select settings independently. The primary final policy now fixes the existing 200,000-flight cohort. Its final refit contains 199,983 members: 17 observed departures miss the original October 31 label cutoff. The candidate execution revision \texttt{a165c27} preserves the selected recipes, matched PCA forest control and seed 42, and records training-only boosting-round selection. The test interval remains [2025-11-02, 2026-01-02) UTC; its eligible count and scores remain unknown until authorized execution.
+The subset ran at \texttt{c548988} and the full-scale queue at \texttt{4780bd7}. Those revisions share model, split and feature code, but use different training populations and select settings independently. The primary final policy now fixes the existing 200,000-flight cohort. Its final refit contains 199,983 members: 17 observed departures miss the original October 31 label cutoff. The frozen execution revision \texttt{a165c27} preserves the selected recipes, matched PCA forest control and seed 42, and records training-only boosting-round selection. The test interval remains [2025-11-02, 2026-01-02) UTC; the final eligible count is 1,115,430 and its verified scores are reported below.
 
-The 48-hour gap excludes training and evaluation targets while allowing observable departures as historical events. Final preparation reconstructs UTC timestamps with the common cleaner and supplies a separate gap-context artifact. G1 counts same-origin actual departures in the closed interval $[T-3\mathrm{h},T]$, including both boundaries, excluding the target by flight ID, and using a historical label only after departure. Gap rows never enter model fitting or metrics. All 240 saved primary validation exports have been independently checked against cohort identities, labels, recipes and reproduced scores. Team final-model freeze approval and authorization to open the reserved holdout remain outstanding; no held-out evaluation is reported here.
+The 48-hour gap excludes training and evaluation targets while allowing observable departures as historical events. Final preparation reconstructs UTC timestamps with the common cleaner and supplies a separate gap-context artifact. G1 counts same-origin actual departures in the closed interval $[T-3\mathrm{h},T]$, including both boundaries, excluding the target by flight ID, and using a historical label only after departure. Gap rows never enter model fitting or metrics. All 240 saved primary validation exports have been independently checked against cohort identities, labels, recipes and reproduced scores. Dayal Gupta explicitly authorized the frozen final evaluation on November 29, 2026. The recorded approval binds the exact configuration digest and execution revision; no other team-member signatures are asserted. All 20 final prediction exports passed independent identity, label and metric verification.
 
 Development-only rehearsal reproduced all 20 October seed-42 exports, with exact target IDs and labels and maximum probability difference $1.11\times10^{-16}$. Capacity rehearsal fitted all 20 configurations on the intended 199,983 rows, scored 39,831 development targets, and recorded process peak memory of about 660 MiB on the eight-core, 8 GiB Mac. All ten boosting checkpoint fits selected 60 rounds using only the predeclared trailing-development procedure. Recomputing all 12 G1 predictors for the fixed cohort at both horizons from 5,749,041 development history rows found zero mismatched targets. All 88 regression tests passed. These are preparation checks, not held-out scores.
 \input{results/g1_200k/final_preparation/validation_table.tex}
@@ -289,35 +290,15 @@ Development-only rehearsal reproduced all 20 October seed-42 exports, with exact
 
 The completed G0 rows report schedule-only full-fold refits. G0 has identical
 predictor values across checkpoints, so the same fitted predictions support
-both horizons. Other configurations in this table remain pending.
+both horizons. Only completed auxiliary configurations are shown; the primary final benchmark uses the fixed 200k cohort.
 
 \begin{center}\small
-\begin{tabular}{llcccc}\toprule
- & & \multicolumn{2}{c}{Full-development validation} & \multicolumn{2}{c}{Held-out test} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Model & Checkpoint & ROC-AUC & AP & ROC-AUC & AP \\
-\midrule
-Majority & 6h & pending & pending &  &  \\
-Majority & 1h & pending & pending &  &  \\
-G0 decision tree & 6h & \(0.6855\pm0.0121\) & \(0.3583\pm0.0683\) &  &  \\
-G0 decision tree & 1h & \(0.6855\pm0.0121\) & \(0.3583\pm0.0683\) &  &  \\
-Random Forest & 6h & pending & pending &  &  \\
-Random Forest & 1h & pending & pending &  &  \\
-G0 logistic (no PCA) & 6h & \(0.6860\pm0.0127\) & \(0.3549\pm0.0710\) &  &  \\
-G0 logistic (no PCA) & 1h & \(0.6860\pm0.0127\) & \(0.3549\pm0.0710\) &  &  \\
-PCA + logistic & 6h & pending & pending &  &  \\
-PCA + logistic & 1h & pending & pending &  &  \\
-AdaBoost & 6h & pending & pending &  &  \\
-AdaBoost & 1h & pending & pending &  &  \\
-Gradient Boosting & 6h & pending & pending &  &  \\
-Gradient Boosting & 1h & pending & pending &  &  \\
-XGBoost & 6h & pending & pending &  &  \\
-XGBoost & 1h & pending & pending &  &  \\
-LightGBM & 6h & pending & pending &  &  \\
-LightGBM & 1h & pending & pending &  &  \\
-CatBoost & 6h & pending & pending &  &  \\
-CatBoost & 1h & pending & pending &  &  \\
+\begin{tabular}{lrr}\toprule
+Auxiliary G0 model & Validation ROC-AUC & Validation AP \\\midrule
+Decision Tree & $0.6855\pm0.0121$ & $0.3583\pm0.0683$ \\
+Logistic regression & $0.6860\pm0.0127$ & $0.3549\pm0.0710$ \\
 \bottomrule\end{tabular}\end{center}
+These auxiliary full-development models were not evaluated on the holdout.
 Full-development validation values are the unweighted mean and population
 standard deviation across fold--seed scores. Mean Brier scores were 0.1578
 for the G0 decision tree and 0.1620 for G0 logistic regression at each
@@ -332,6 +313,20 @@ README identifies partial PCA and tuning exports.
 \href{https://github.com/oki-dokii/Flight-Departure-Delay-Prediction-/releases/tag/p4-validation-handoff-2026-11-25}{Public P4 handoff release}
 and
 \href{https://github.com/oki-dokii/Flight-Departure-Delay-Prediction-/releases/download/p4-validation-handoff-2026-11-25/p4-full-scale-2026-11-25.zip}{ZIP download}.
+
+
+\clearpage
+\subsection{Final held-out evaluation}\label{sec:final-test}
+\textbf{Held-out test.} The final run fits only the 199,983 eligible members of the frozen 200,000-flight development cohort and scores all 1,115,430 eligible holdout flights at both horizons. The test window is [2025-11-02 00:00 UTC, 2026-01-02 00:00 UTC). The cleaner produced 1,115,433 target records; three had already departed at or before the one-hour checkpoint and were excluded from both horizons. G1 uses full development and observable gap/test history with per-flight event cutoffs; no gap or test rows fit model parameters or preprocessing.
+
+The run uses seed 42 and revision \texttt{a165c27}. The configuration SHA-256 is \texttt{76e0ea7c9919efae} (prefix; the complete digest and approval are saved in the final evaluation package). Selected hyperparameters, PCA controls and training-only boosting-round selection were unchanged after test access. Table~\ref{tab:final-test} reports single frozen test scores; validation fold/seed spreads remain in the preceding primary validation table.
+
+\input{results/g1_200k/final_evaluation/test_table.tex}
+
+LightGBM has the highest test AP at both horizons: 0.4114 at six hours and 0.4611 at one hour, a paired increase of 0.0498. The majority AP is 0.2352, the holdout late fraction. The one-hour Random Forest AP is 0.4565, close to LightGBM; these point estimates do not establish statistical superiority. Against its matched control, PCA reduces AP from 0.3945 to 0.3907 at six hours and from 0.4566 to 0.4513 at one hour. Higher test AP than validation AP should be interpreted alongside the changed prevalence and time period, not as proof that ranking improved.
+
+\paragraph{Verification and execution recovery.}
+All 20 prediction files contain identical eligible flight IDs and ground-truth labels. The frozen audit independently rebuilt AP and ROC-AUC from saved probabilities, checked valid probability ranges and matched scorer metrics within absolute tolerance $10^{-12}$. Prediction hashes, fit receipts, run identity and rebuilt scores are retained under \texttt{results/g1\_200k/final\_evaluation/}. Download preparation first failed TLS certificate verification, then stopped on a truncated October ZIP. The system certificate bundle and HTTP range completion resolved these before scoring; all archives passed CRC checks. The final scoring run executed once, with no completed predictions rerun and no test-driven tuning.
 
 \section{Extra analysis}
 \begin{center}\small
@@ -376,7 +371,7 @@ Reliability bins use validation-probability quantiles for evaluation only, colla
 \includegraphics[width=\linewidth]{calibration_lightgbm_60.png}
 \caption{Pilot: one-hour default LightGBM pilot reliability by fold; 95\% day-block observed-rate intervals. All-model diagrams are exported separately.}
 \end{figure}
-\paragraph{Full-development feature analysis.} The released matrices cover 5,749,041 flights at each horizon. At one hour, the late rate rose from 12.6\% when fewer than 10\% of recent origin departures were late to 50.8\% when at least half were late. Flights with reported visibility of one to under three miles had a 30.8\% late rate versus 21.1\% at five or more miles. For flights with an observable prior leg, the rate was 9.0\% after an early arrival and 17.3\% after an arrival at least an hour late. These are descriptive development associations. Weather receipt timing and live tail assignments remain unverified.
+\paragraph{Full-development feature analysis.} The released matrices cover 5,749,041 flights at each horizon. At one hour, the late rate rose from 12.6\% when fewer than 10\% of recent origin departures were late to 50.8\% when at least half were late. Flights with reported visibility of one to under three miles had a 30.8\% late rate versus 21.1\% at five or more miles. For flights with an observable prior leg under the legacy phase-b-v1 chain, the rate was 9.0\% after an early arrival and 17.3\% after an arrival at least an hour late. These are descriptive development associations; the inbound rates are not chain-v2 results. Weather receipt timing and live tail assignments remain unverified.
 \paragraph{Full-development calibration and drift.} For the two completed G0 models, the calibration reader reproduced average precision, ROC-AUC and Brier score on all 48 exported fold, seed and checkpoint combinations. The tree had mean Brier score 0.1578 and expected calibration error 0.0407. Logistic regression had mean Brier score 0.1620 and expected calibration error 0.0702. The 28,293,216 prediction rows include repeated predictions of the same validation flights across models, seeds and horizons. In G1, the strongest average distribution shift outside calendar variables was the origin's recent late rate. Its one-hour population stability index was 0.106 in July, 0.002 in August, 0.097 in September and 0.014 in October, relative to the corresponding eligible training window.
 \paragraph{Selected boosting pilot.} The calibration reader reproduced average precision and ROC-AUC from all 120 selected-model probability exports. The per-fold Brier scores, reliability bins and day-bootstrap intervals are published under \texttt{reports/selected\_boosting\_pilot/}.
 
@@ -398,16 +393,16 @@ P5 & 1h & & & & \\
 Check with \texttt{src.selected\_calibration}.
 
 \noindent Reliability figure slots are pending for both checkpoints.
-\textbf{Held-out test:} no calibration fit, diagram, support count or score is reported.
+\textbf{Held-out test:} discrimination scores and support are reported in Section~\ref{sec:final-test}. No calibrator was fitted on the holdout, and no new test reliability analysis is claimed.
 
 \clearpage
 \section{Limitations}
-\textbf{Full-development validation (population audit); Pilot (PSI and calibration); Held-out test (closed).}
-Reporting-carrier domestic coverage limits transfer to other operators and international flights. Excluding cancellations and unusable departures conditions the target and undercounts congestion. January--October of one year cannot characterize recurring seasonality or the closed November--December regime. Carrier/airport effects are confounded by route mix and shared shocks.
+\textbf{Full-development validation (population audit); Pilot (PSI and calibration); Held-out test (single frozen evaluation).}
+Reporting-carrier domestic coverage limits transfer to other operators and international flights. Excluding cancellations and unusable departures conditions the target and undercounts congestion. January--October of one year cannot characterize recurring seasonality or recurring November--December seasonality across years. A single late-year holdout does not establish year-to-year robustness. Carrier/airport effects are confounded by route mix and shared shocks.
 
 BTS monthly reporting is retrospective, not a live feed. A-SCHED and A-HISTORY are explicit operational interpretations, not evidence of schedule versioning or latency. D1 excludes unverified tail assignments from primary inputs; the G3 operational-feed and continuity assumptions remain pending approval. The cleaner excludes ambiguous local scheduled times during the fall-back hour. Arrival clocks have 153 scheduled mismatches, 79 actual mismatches and 16,783 actual arrivals not comparable; P2's Phase A file is unmasked and no arrival predictor is used. Weather unit conversions and public-domain terms have been reviewed, but PBI/PPG station identity, partial-null/zero-fill semantics and receipt/revision timing remain unresolved. The loader reads a mixed-period weather artifact; P2 did not run it. The published matrices use the canonical weather indicator.
 
-Full G0 and G1 feature drift, G0 tree and logistic calibration, and descriptive weather and inbound analyses use development flights. The selected boosting calibration and the month ablation use the paired pilot. Fold variation and repeated validation flights limit the interpretation of pooled seed spreads. Final test starts 2025-11-02 UTC; its flight count and results remain pending P1's single final run.
+Full G0 and G1 feature drift, G0 tree and logistic calibration, and descriptive weather and inbound analyses use development flights. The selected boosting calibration and the month ablation use the paired pilot. Fold variation and repeated validation flights limit the interpretation of pooled seed spreads. The final test covers 1,115,430 eligible flights from November 2 onward; results come from one frozen execution. Validation selection and seasonal prevalence changes limit comparisons with validation AP. Test confidence intervals and selected-primary-model calibration remain outside this update.
 \clearpage\appendix
 \section{G1 model input audit}
 The same availability rules apply at both checkpoints. Schedule fields assume a published schedule available at the checkpoint. Event-time congestion assumes that other flights' gate departures are observable when they occur.

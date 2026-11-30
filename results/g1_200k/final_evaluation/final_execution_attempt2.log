@@ -1,0 +1,19 @@
+Ready: airports.csv
+Ready: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_10.zip
+Ready: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_11.zip
+Ready: On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_12.zip
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/dayalgupta/Desktop/flight-final-200k-execution/tools/execute_200k_final.py", line 90, in <module>
+    execute(**vars(parser.parse_args()))
+  File "/Users/dayalgupta/Desktop/flight-final-200k-execution/tools/execute_200k_final.py", line 76, in execute
+    prepare(download.RAW, final_inputs, holdout=True)
+  File "/Users/dayalgupta/Desktop/flight-final-200k-execution/src/prepare.py", line 154, in prepare
+    with ZipFile(archive) as source:
+         ^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/zipfile/__init__.py", line 1349, in __init__
+    self._RealGetContents()
+  File "/Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/zipfile/__init__.py", line 1416, in _RealGetContents
+    raise BadZipFile("File is not a zip file")
+zipfile.BadZipFile: File is not a zip file

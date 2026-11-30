@@ -1,0 +1,12 @@
+{
+  "reviewed_utc": "2026-11-29T14:42:47.697916+00:00",
+  "pdf_sha256": "adc056cffb2cbb6cda6362f164945a1ffc70fb4f0d38ebc42fc12173decf6054",
+  "pages": 23,
+  "rendered_pages_reviewed": 23,
+  "final_results_page": 17,
+  "layout_passed": true,
+  "numeric_checker": "reports/checks/report_check.json",
+  "numeric_check_passed": true,
+  "pdf": "output/pdf/report.pdf",
+  "source": "reports/report.tex"
+}

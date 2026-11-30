@@ -49,6 +49,39 @@ def check_fixed_200k_table(text, root=ROOT):
     return True
 
 
+def check_final_test_table(text, root=ROOT):
+    """Check all 40 displayed test metrics and support against final artifacts."""
+    folder = root / 'results/g1_200k/final_evaluation'
+    receipt = json.loads((folder / 'completion.json').read_text())
+    run = json.loads((folder / 'run.json').read_text())
+    with (folder / 'test_scores.csv').open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    labels = {'adaboost': 'AdaBoost', 'catboost': 'CatBoost', 'decision_tree': 'Decision Tree',
+              'gradient_boosting': 'Gradient Boosting', 'lightgbm': 'LightGBM', 'majority': 'Majority',
+              'pca_rf': 'PCA + Random Forest', 'pca_rf_control': 'Matched no-PCA forest',
+              'random_forest': 'Random Forest', 'xgboost': 'XGBoost'}
+    keyed = {(r['model'], int(r['checkpoint_minutes'])): r for r in rows}
+    if (not receipt['final_evaluation_executed'] or not receipt['independent_rebuild_passed']
+            or len(rows) != 20 or set(keyed) != {(m, cp) for m in labels for cp in (360, 60)}
+            or any(int(r['rows']) != receipt['eligible_test_count'] for r in rows)
+            or run['eligible_flights'] != receipt['eligible_test_count']):
+        return False
+    region = normalize(text)
+    start, end = 'Final held-out evaluation', 'Extra analysis'
+    if start not in region or end not in region.split(start, 1)[1]:
+        return False
+    region = region.split(start, 1)[1].split(end, 1)[0]
+    for model, label in labels.items():
+        values = [float(keyed[model, cp][metric]) for cp in (360, 60)
+                  for metric in ('test_roc_auc', 'test_pr_auc')]
+        if any(not 0 <= v <= 1 for v in values):
+            return False
+        if normalize(label + ' ' + ' '.join(f'{v:.4f}' for v in values)) not in region:
+            return False
+    return (f"{receipt['eligible_test_count']:,}" in region
+            and f"{receipt['training_rows']:,}" in region)
+
+
 def artifact_path(root, relative):
     path = (root / relative).resolve()
     allowed = [root / 'reports/tables', root / 'reports/p5_phase_b_pilot']
@@ -181,7 +214,10 @@ def main(argv=None):
     results = check_claims(text, config['claims'])
     failures = [r for r in results if r['status'] != 'pass']
     tex = (ROOT / 'reports/report.tex').read_text()
-    blank = check_blank_cells(tex, text)
+    final_mode = r'\label{sec:final-test}' in tex
+    final_table = check_final_test_table(text) if final_mode else False
+    blank = check_blank_cells(tex, text) if not final_mode else None
+    test_evidence = final_table if final_mode else blank
     selected_blank = check_selected_placeholders(tex, text)
     primary_table = check_fixed_200k_table(text)
     labels = all(label in normalize(text) for label in LABELS)
@@ -192,8 +228,9 @@ def main(argv=None):
         writer.writeheader()
         writer.writerows(results)
     paths = sorted({s['csv'] for c in config['claims'] for s in c['values']})
-    summary = dict(passed=not failures and blank and selected_blank and labels and primary_table, registered_claims=len(config['claims']),
+    summary = dict(passed=not failures and test_evidence and selected_blank and labels and primary_table, registered_claims=len(config['claims']),
                    checked_values=len(results), numeric_failures=len(failures), held_out_cells_blank=blank,
+                   final_test_table_verified=final_table, final_test_values_checked=40 if final_table else 0,
                    selected_calibration_cells_blank=selected_blank,
                    evidence_labels_present=labels, scope=config['scope'],
                    fixed_200k_validation_table=primary_table, fixed_200k_validation_values_checked=80 if primary_table else 0,

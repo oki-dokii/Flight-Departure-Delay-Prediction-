@@ -1,0 +1,25 @@
+{
+  "boosting_selection": null,
+  "checkpoint_minutes": 60,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "model": "random_forest",
+  "prediction_sha256": "7b0f61ad5fc5294a215412333d9b9f8c41f0da1538f16590975b8aeded1e92bb",
+  "recipe": {
+    "family": "random_forest",
+    "parameters": {
+      "classifier__class_weight": null,
+      "classifier__max_depth": 24,
+      "classifier__max_features": 0.3,
+      "classifier__min_samples_leaf": 10,
+      "classifier__n_estimators": 256,
+      "classifier__n_jobs": 2
+    }
+  },
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "scoring_rows": 1115430,
+  "seconds": 225.06275091599673,
+  "seed": 42,
+  "status": "predictions_saved",
+  "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+  "training_rows": 199983
+}

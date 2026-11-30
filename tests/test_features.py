@@ -84,16 +84,16 @@ class FeatureLeakTests(unittest.TestCase):
         # Prior leg arrives at exactly 13:00 UTC
         df.loc[11, "actual_arrival_utc"] = pd.Timestamp("2025-07-01 13:00", tz="UTC")
         X = build_features(df, CHECKPOINTS["t1h"], include_tail=True)
-        self.assertEqual(X.loc[10, "inbound_not_landed_by_T"], 0)
+        self.assertEqual(X.loc[10, "inbound_arrival_unobserved"], 0)
 
     def test_diverted_inbound_prevents_leak(self):
-        """Diverted prior flight with NaT actual arrival triggers inbound_not_landed_by_T."""
+        """Diverted prior flight with NaT actual arrival triggers inbound_arrival_unobserved."""
         df = _create_synthetic_flights()
         df.loc[11, "actual_arrival_utc"] = pd.NaT  # Diverted
         X = build_features(df, CHECKPOINTS["t1h"], include_tail=True)
 
-        self.assertEqual(X.loc[10, "inbound_not_landed_by_T"], 1)
-        self.assertEqual(X.loc[10, "inbound_arrival_delay_min"], 0.0)
+        self.assertEqual(X.loc[10, "inbound_arrival_unobserved"], 1)
+        self.assertTrue(pd.isna(X.loc[10, "inbound_arrival_delay_min"]))
         self.assertTrue(pd.isna(X.loc[10, "turnaround_buffer_min"]))
 
     def test_target_flight_strictly_excluded_from_own_congestion(self):

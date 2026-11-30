@@ -1,0 +1,22 @@
+{
+  "boosting_selection": null,
+  "checkpoint_minutes": 360,
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "model": "decision_tree",
+  "prediction_sha256": "0d3f4505f9e35ef6bd3df4e599b2f194d54b2ec45ecab221350a36810bdb028f",
+  "recipe": {
+    "family": "decision_tree",
+    "parameters": {
+      "classifier__ccp_alpha": 8.664716297711816e-06,
+      "classifier__max_depth": null,
+      "classifier__min_samples_leaf": 200
+    }
+  },
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "scoring_rows": 1115430,
+  "seconds": 3.4078980830090586,
+  "seed": 42,
+  "status": "predictions_saved",
+  "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+  "training_rows": 199983
+}

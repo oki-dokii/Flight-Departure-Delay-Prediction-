@@ -1,0 +1,184 @@
+{
+  "mode": "final",
+  "revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "started_utc": "2026-11-29T14:16:04.925284+00:00",
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "manifest_sha256": "c62aca9a2592617c12eb1d009dae22bf6d798544503db458e8d1fedc932966fd",
+  "training_rows": 199983,
+  "training_ids_sha256": "3f97673a54a515076a7f53c400c6a10ed65c6f1755b649e085eeac766f2e7cc6",
+  "scoring_rows": 1115430,
+  "scoring_ids_sha256": "eb1683be58574d3f69b427c766777e6b9bc7fdbfc0ddb92eeac8497f09049eb8",
+  "seed": 42,
+  "python": "3.12.5 (v3.12.5:ff3bc82f7c9, Aug  7 2024, 05:32:06) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "platform": "macOS-27.0.1-arm64-arm-64bit",
+  "thread_environment": {
+    "OPENBLAS_NUM_THREADS": "1",
+    "OMP_NUM_THREADS": "1",
+    "VECLIB_MAXIMUM_THREADS": "1"
+  },
+  "versions": {
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "pyarrow": "20.0.0",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.6.1",
+    "xgboost": "3.0.2",
+    "lightgbm": "4.6.0",
+    "catboost": "1.2.8"
+  },
+  "finished_utc": "2026-11-29T14:37:13.229924+00:00",
+  "start_utc": "2025-11-02 00:00:00+00:00",
+  "eligible_flights": 1115430,
+  "holdout_manifest_sha256": "7ea4d9d2b541a1241b16940bd965f960e450fbf229aebb2cb3b2ee37f483d6be",
+  "history_provenance": {
+    "builder": {
+      "git_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+      "source_sha256": {
+        "src/prepare.py": "187c35c853ef65f9ceeb0bfe0643a7aa56a0fb6cc247f13b7932dfe4d12fc7d1",
+        "src/splits.py": "741b7df2322550bbe39d6d74e1adce4d5b6c0cb851c186ec45c6652975996f1c",
+        "src/history.py": "d9966d19a169578599340eb494ccf6a5374475cc3c83a0a91e75cacc518da83d",
+        "src/features.py": "ceda4d167fbeab75a60ab5df4c68e7b97e94e6d311d8b64d9065a9a35379f4a6",
+        "src/build_phase_b_features.py": "7550c5ab302dd7f013423cce431a9386b800b67fdd1a4a1628c3ee7eff75ee41"
+      }
+    },
+    "history_rows": 6898729,
+    "source_sha256": {
+      "data/processed/flights_development_phase_b.parquet": "3d406cd1331509abcec7bfa35c5ff142b3fe3075d30c3833709b5fec826622ba",
+      "data/processed/final_inputs_200k/flights_holdout.parquet": "2724bc83a6a7ae0231e51ac0c70ca2273f4ccb2d8e88c6feea6eaed75b9be204",
+      "data/processed/final_inputs_200k/flights_history_context.parquet": "0830b3545fcf19b910b77c76937ee56a3cf233c9925317a159ed69555f64c3e7"
+    },
+    "history_context": {
+      "path": "data/processed/final_inputs_200k/flights_history_context.parquet",
+      "provenance_sha256": "64773b3f533657c0bb47e7b981cf0a4e461b5b71e2d87a858ad705734e69eaa4",
+      "artifact_sha256": "0830b3545fcf19b910b77c76937ee56a3cf233c9925317a159ed69555f64c3e7",
+      "rows": 34255,
+      "scheduled_start_inclusive": "2025-10-31 00:00:00+00:00",
+      "scheduled_end_exclusive": "2025-11-02 00:00:00+00:00",
+      "observed_bounds": {
+        "scheduled_departure_utc": [
+          "2025-10-31 00:00:00+00:00",
+          "2025-11-01 23:59:00+00:00"
+        ],
+        "actual_departure_utc": [
+          "2025-10-30 23:48:00+00:00",
+          "2025-11-02 15:03:00+00:00"
+        ]
+      },
+      "cleaning_policy": "clean_month: exact raw duplicates removed; cancelled/unknown excluded; diverted retained; known origin zone; valid HHMM and integer delay in [-1440,10080] minutes; pinned tzdata; ambiguous/nonexistent schedules and inconsistent departure clocks excluded; LATE = delay >= 15; membership by reconstructed scheduled UTC; labels observable at actual departure",
+      "cleaning_counts": {
+        "2025-10": {
+          "input": 605844,
+          "exact_duplicates": {
+            "before": 605844,
+            "after": 605844
+          },
+          "cancelled_or_unknown": {
+            "before": 605844,
+            "after": 602640
+          },
+          "diverted_retained_before_time_checks": 1070,
+          "unknown_origin_zone": {
+            "before": 602640,
+            "after": 602640
+          },
+          "invalid_or_missing_departure_fields": {
+            "before": 602640,
+            "after": 602640
+          },
+          "unresolved_or_inconsistent_departure_time": {
+            "before": 602640,
+            "after": 602640
+          },
+          "outside_date_window": {
+            "before": 602640,
+            "after": 20038
+          },
+          "missing_tail_retained": 0,
+          "diverted_retained": 36
+        },
+        "2025-11": {
+          "input": 570550,
+          "exact_duplicates": {
+            "before": 570550,
+            "after": 570550
+          },
+          "cancelled_or_unknown": {
+            "before": 570550,
+            "after": 556355
+          },
+          "diverted_retained_before_time_checks": 1059,
+          "unknown_origin_zone": {
+            "before": 556355,
+            "after": 556355
+          },
+          "invalid_or_missing_departure_fields": {
+            "before": 556355,
+            "after": 556355
+          },
+          "unresolved_or_inconsistent_departure_time": {
+            "before": 556355,
+            "after": 556347
+          },
+          "outside_date_window": {
+            "before": 556347,
+            "after": 556347
+          },
+          "missing_tail_retained": 0,
+          "diverted_retained": 1059
+        },
+        "2025-12": {
+          "input": 582304,
+          "exact_duplicates": {
+            "before": 582304,
+            "after": 582304
+          },
+          "cancelled_or_unknown": {
+            "before": 582304,
+            "after": 573303
+          },
+          "diverted_retained_before_time_checks": 1379,
+          "unknown_origin_zone": {
+            "before": 573303,
+            "after": 573303
+          },
+          "invalid_or_missing_departure_fields": {
+            "before": 573303,
+            "after": 573303
+          },
+          "unresolved_or_inconsistent_departure_time": {
+            "before": 573303,
+            "after": 573303
+          },
+          "outside_date_window": {
+            "before": 573303,
+            "after": 573303
+          },
+          "missing_tail_retained": 0,
+          "diverted_retained": 1379
+        }
+      },
+      "flight_id_policy": "2025-MM-<zero-based original CSV row>; bound to archive SHA-256",
+      "source_sha256": {
+        "airports.csv": "b0d63d08c4a06d8bd872bd2aff645bd79711f72d2721f625a914ba4e69ccd4ee",
+        "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_10.zip": "05d14d3fd67fa3e04b97c4d6bc7386f4a6c1cda13d2506cf0e9f0a6c620ed111",
+        "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_11.zip": "6d5b68eea3ebb25f3cb2843e701a6c809b5455301b3bbd7802a20d522ed770c8",
+        "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2025_12.zip": "a2af96d186bc9997fef47382b8589198281c9a722286d88f30032af8ee7dcd0f"
+      },
+      "builder": {
+        "git_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+        "source_sha256": {
+          "src/prepare.py": "187c35c853ef65f9ceeb0bfe0643a7aa56a0fb6cc247f13b7932dfe4d12fc7d1",
+          "src/splits.py": "741b7df2322550bbe39d6d74e1adce4d5b6c0cb851c186ec45c6652975996f1c",
+          "src/history.py": "d9966d19a169578599340eb494ccf6a5374475cc3c83a0a91e75cacc518da83d",
+          "src/features.py": "ceda4d167fbeab75a60ab5df4c68e7b97e94e6d311d8b64d9065a9a35379f4a6",
+          "src/build_phase_b_features.py": "7550c5ab302dd7f013423cce431a9386b800b67fdd1a4a1628c3ee7eff75ee41"
+        }
+      },
+      "dependencies": {
+        "tzdata": "2025.2",
+        "timezonefinder": "6.5.9",
+        "pandas": "2.2.3"
+      }
+    }
+  }
+}

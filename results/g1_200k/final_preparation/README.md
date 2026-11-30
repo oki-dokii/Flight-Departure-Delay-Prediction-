@@ -1,3 +1,5 @@
+> **Historical preparation package:** Final evaluation completed on November 29, 2026. See [verified final results](../final_evaluation/results_summary.md) and [completion receipt](../final_evaluation/completion.json). The frozen configuration, evidence files and readiness snapshot below are preserved unchanged as pre-test records. Do not execute this run again.
+
 # Fixed 200k G1 final preparation
 
 This is the primary fixed-cohort experiment, separate from the 20k pilot and the full-development queue. The saved package contains exactly 200,000 unique eligible development targets. Applying the original final label cutoff leaves **199,983 training rows**; 17 departures are not observed before October 31, 2025 at 00:00 UTC. No full-development fitting is substituted.

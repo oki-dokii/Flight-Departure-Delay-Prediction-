@@ -80,8 +80,8 @@ def build_registry():
             'A-SCHED;A-HISTORY')
     for feature in EXPERIMENTAL_TAIL_PREDICTORS:
         add(feature['name'], 'G3', [TIME, 'Tail_Number', 'tail_number_missing',
-            'scheduled_arrival_utc', 'actual_arrival_utc', 'LATE'],
-            'prior tail leg; arrived <= T; target excluded; needs continuity review',
+            'Origin', 'Dest', OBSERVED, 'scheduled_arrival_utc', 'actual_arrival_utc', 'LATE'],
+            'g3-chain-v2: immediate unambiguous preceding schedule; airport continuity; censored arrivals <=T; explicit states; nullable numerics',
             'A-SCHED;D1', 'pending')
     return pd.concat([pd.DataFrame(rows), weather_registry()], ignore_index=True)
 

@@ -1,0 +1,11 @@
+{
+  "final_evaluation_executed": true,
+  "eligible_test_count": 1115430,
+  "training_rows": 199983,
+  "frozen_revision": "a165c27d043eb8c9690d0e53a500d00010756e0a",
+  "configuration_sha256": "76e0ea7c9919efae938c1ddcbecd94c4c5ae13c671aebd603a51ce68e7f88ad4",
+  "independent_rebuild_passed": true,
+  "prediction_files": 20,
+  "completed_utc": "2026-11-29T14:37:50.667802+00:00",
+  "execution_checkout": "/Users/dayalgupta/Desktop/flight-final-200k-execution"
+}
