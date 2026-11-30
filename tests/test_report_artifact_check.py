@@ -5,9 +5,24 @@ import tempfile
 import unittest
 
 from src.report_artifact_check import check_claims, expected_value, artifact_path, check_blank_cells, check_selected_placeholders, check_fixed_200k_table
+from src.report_artifact_check import check_primary_calibration
 
 
 class ReportArtifactTests(unittest.TestCase):
+    def test_populated_primary_calibration_table_rejects_changed_numbers(self):
+        from src.primary_calibration import MODELS, LABELS
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);path=root/'reports/primary_200k_calibration/tables/aggregate.csv'
+            path.parent.mkdir(parents=True)
+            fields=['model','checkpoint_minutes']+[m+s for m in ('brier','brier_skill','ece','calibration_bias') for s in ('_mean','_std')]
+            with path.open('w',newline='') as stream:
+                writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader()
+                for model in MODELS:
+                    for cp in (360,60):writer.writerow(dict(model=model,checkpoint_minutes=cp,**{f:.1 for f in fields[2:]}))
+            text='Primary selected 200k validation calibration '+ ' '.join(LABELS[m]+f' {c//60}h '+' '.join(['0.1000 ± 0.1000']*4) for m in MODELS for c in (360,60))+' Limitations'
+            self.assertTrue(check_primary_calibration(text,root))
+            self.assertFalse(check_primary_calibration(text.replace('0.1000','0.9000',1),root))
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)

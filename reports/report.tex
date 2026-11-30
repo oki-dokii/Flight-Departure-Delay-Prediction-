@@ -375,25 +375,24 @@ Reliability bins use validation-probability quantiles for evaluation only, colla
 \paragraph{Full-development calibration and drift.} For the two completed G0 models, the calibration reader reproduced average precision, ROC-AUC and Brier score on all 48 exported fold, seed and checkpoint combinations. The tree had mean Brier score 0.1578 and expected calibration error 0.0407. Logistic regression had mean Brier score 0.1620 and expected calibration error 0.0702. The 28,293,216 prediction rows include repeated predictions of the same validation flights across models, seeds and horizons. In G1, the strongest average distribution shift outside calendar variables was the origin's recent late rate. Its one-hour population stability index was 0.106 in July, 0.002 in August, 0.097 in September and 0.014 in October, relative to the corresponding eligible training window.
 \paragraph{Selected boosting pilot.} The calibration reader reproduced average precision and ROC-AUC from all 120 selected-model probability exports. The per-fold Brier scores, reliability bins and day-bootstrap intervals are published under \texttt{reports/selected\_boosting\_pilot/}.
 
-\paragraph{Full-development validation: selected G1 calibration draft.}
-For each selected P4/P5 model and checkpoint, report the frozen configuration/feature-group identity,
-validation support, mean Brier, training-prevalence-reference Brier skill, ECE and signed calibration bias.
-All selected-model numeric cells below are intentionally empty. Selection recipes and AP/ROC-AUC summaries
-cannot replace per-flight selected validation probabilities. Reuse the exact fold/seed/flight identities;
-verify exported scores before drawing reliability diagrams. No model or calibrator is fitted by this handoff.
-\begin{center}\small
-\begin{tabular}{llrrrr}\toprule
-Selected owner & Checkpoint & Brier & Skill & ECE & Bias \\\midrule
-P4 & 6h & & & & \\
-P4 & 1h & & & & \\
-P5 & 6h & & & & \\
-P5 & 1h & & & & \\
-\bottomrule\end{tabular}\end{center}
-\noindent Pending artifacts: selected probabilities, frozen configs/manifests and provenance.\\
-Check with \texttt{src.selected\_calibration}.
+\subsection{Primary selected 200k validation calibration}
+\label{sec:primary-calibration}
+This retrospective development-validation analysis was completed after the frozen final evaluation. It evaluates the exact 240 saved selected exports: ten primary configurations, two checkpoints, four folds and three seeds. Flight IDs, labels, scheduled UTC days, run identities, fitting membership and checksums match the frozen 200k benchmark; AP and ROC-AUC were reproduced within $10^{-12}$. No model, preprocessing stage or calibrator was fitted; no holdout predictions were read. These results did not inform model selection, thresholds or the completed final evaluation.
 
-\noindent Reliability figure slots are pending for both checkpoints.
-\textbf{Held-out test:} discrimination scores and support are reported in Section~\ref{sec:final-test}. No calibrator was fitted on the holdout, and no new test reliability analysis is claimed.
+Each export uses its actual full-fold training prevalence as a constant-probability reference, evaluated on that export's validation targets. Brier skill is $1-\mathrm{Brier}/\mathrm{reference\ Brier}$; zero reference loss gives undefined skill, explicitly flagged in the CSV. The hard majority predictor outputs zero late probability and is separate from this prevalence reference. Signed bias is mean predicted risk minus observed late fraction. ECE uses ten within-export probability-quantile bins, collapsing tied edges; identical probabilities are never split and empty bins are omitted. Counts, observed probability ranges and per-bin estimates are exported for every model, checkpoint, fold and seed.
+
+The table reports unweighted mean $\pm$ population standard deviation of the 12 export-level metrics for each configuration and horizon. This is descriptive fold--seed spread, not a confidence interval: seeds can give identical probabilities, and the same flights appear repeatedly across seeds, models and horizons. We do not pool these repetitions into an enlarged sample. The diagrams show seed 42 with four separate fold curves, not an ensemble or the frozen final model. Shaded intervals are 95\% percentile bootstrap intervals using 200 whole scheduled-UTC-day replicates, fixed seed 20261130 and fixed probability bins. They condition on fitted models and do not include refitting uncertainty or all dependence between days. Supporting sheets use marker area to indicate bin support; the main panel also shows bin counts.
+
+\input{reports/primary_200k_calibration/calibration_table.tex}
+
+LightGBM, the strongest ranking model, also has the lowest mean Brier loss among the ten configurations at both horizons: 0.1546 at six hours and 0.1506 at one hour. Its corresponding Brier skill is 0.0863 and 0.1107, ECE is 0.0337 and 0.0257, and signed bias is +0.0168 and +0.0119. Positive average bias does not mean uniform overprediction: at seed 42 it underpredicts mean late risk in July and October and overpredicts in August and September. One-hour bias ranges from $-0.0134$ in July to $+0.0391$ in September; six-hour September bias is $+0.0540$. These differences are observational and do not establish causes.
+
+One-hour AdaBoost has Brier 0.1773, skill $-0.0541$, ECE 0.1439 and bias +0.1405, despite useful ranking performance. The PCA forest has larger mean positive bias than its matched no-PCA control at both horizons. The hard majority predictor has Brier 0.2167 and bias $-0.2167$, and performs worse than the training-prevalence reference. Ranking quality therefore does not establish perfectly calibrated risk, even for LightGBM. No probability transformation or threshold change follows from this post-final analysis.
+
+\begin{figure}[p]\centering
+\includegraphics[width=\linewidth]{reports/primary_200k_calibration/figures/lightgbm_reliability.png}
+\caption{Primary selected 200k development-validation LightGBM reliability at both checkpoints, seed 42. Separate curves show July--October; shaded regions are conditional day-block intervals. Lower panels show bin counts. The probabilities were not recalibrated.}
+\end{figure}
 
 \clearpage
 \section{Limitations}
@@ -402,7 +401,7 @@ Reporting-carrier domestic coverage limits transfer to other operators and inter
 
 BTS monthly reporting is retrospective, not a live feed. A-SCHED and A-HISTORY are explicit operational interpretations, not evidence of schedule versioning or latency. D1 excludes unverified tail assignments from primary inputs; the G3 operational-feed and continuity assumptions remain pending approval. The cleaner excludes ambiguous local scheduled times during the fall-back hour. Arrival clocks have 153 scheduled mismatches, 79 actual mismatches and 16,783 actual arrivals not comparable; P2's Phase A file is unmasked and no arrival predictor is used. Weather unit conversions and public-domain terms have been reviewed, but PBI/PPG station identity, partial-null/zero-fill semantics and receipt/revision timing remain unresolved. The loader reads a mixed-period weather artifact; P2 did not run it. The published matrices use the canonical weather indicator.
 
-Full G0 and G1 feature drift, G0 tree and logistic calibration, and descriptive weather and inbound analyses use development flights. The selected boosting calibration and the month ablation use the paired pilot. Fold variation and repeated validation flights limit the interpretation of pooled seed spreads. The final test covers 1,115,430 eligible flights from November 2 onward; results come from one frozen execution. Validation selection and seasonal prevalence changes limit comparisons with validation AP. Test confidence intervals and selected-primary-model calibration remain outside this update.
+Full G0 and G1 feature drift, G0 tree and logistic calibration, and descriptive weather and inbound analyses use development flights. The selected boosting calibration and the month ablation use the paired pilot. Fold variation and repeated validation flights limit the interpretation of pooled seed spreads. The final test covers 1,115,430 eligible flights from November 2 onward; results come from one frozen execution. Validation selection and seasonal prevalence changes limit comparisons with validation AP. Test confidence intervals and test calibration remain outside this update. The primary selected-model calibration above is retrospective development-validation evidence only.
 \clearpage\appendix
 \section{G1 model input audit}
 The same availability rules apply at both checkpoints. Schedule fields assume a published schedule available at the checkpoint. Event-time congestion assumes that other flights' gate departures are observable when they occur.

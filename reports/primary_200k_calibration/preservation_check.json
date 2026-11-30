@@ -1,0 +1,13 @@
+{
+  "baseline_revision": "029fa8ac184ff91030b852dfae187e9de54db339",
+  "protected_tracked_files": 114,
+  "hashes_unchanged": true,
+  "validation_prediction_files": 240,
+  "validation_prediction_hashes_unchanged": true,
+  "holdout_predictions_read": false,
+  "model_or_calibrator_fitted_in_analysis": false,
+  "new_analysis_output_hashes_verified": true,
+  "test_suite": "103 tests passed",
+  "numeric_report_checks_passed": true,
+  "published_release_asset_digests_unchanged": true
+}

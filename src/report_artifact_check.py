@@ -196,6 +196,26 @@ def check_selected_placeholders(tex, text):
     return bool(re.fullmatch(r' P4 6h P4 1h P5 6h P5 1h ', rendered))
 
 
+def check_primary_calibration(text, root=ROOT):
+    source=root/'reports/primary_200k_calibration/tables/aggregate.csv'
+    if not source.exists(): return False
+    labels=dict(majority='Majority',decision_tree='Decision tree',random_forest='Random forest',
+                pca_rf_control='Matched forest',pca_rf='PCA forest',adaboost='AdaBoost',
+                gradient_boosting='Gradient boosting',xgboost='XGBoost',lightgbm='LightGBM',catboost='CatBoost')
+    with source.open(newline='') as stream: rows=list(csv.DictReader(stream))
+    if len(rows)!=20 or {(r['model'],int(r['checkpoint_minutes'])) for r in rows}!={(m,c) for m in labels for c in (360,60)}:
+        return False
+    region=normalize(text)
+    start='Primary selected 200k validation calibration'
+    if start not in region: return False
+    region=region.split(start,1)[1].split('Limitations',1)[0]
+    for row in rows:
+        cells=[f"{float(row[m+'_mean']):.4f} ± {float(row[m+'_std']):.4f}" for m in ('brier','brier_skill','ece','calibration_bias')]
+        expected=labels[row['model']]+f" {int(row['checkpoint_minutes'])//60}h "+' '.join(cells)
+        if normalize(expected) not in region:return False
+    return True
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pdf', type=Path, default=ROOT / 'output/pdf/report.pdf')
@@ -218,7 +238,9 @@ def main(argv=None):
     final_table = check_final_test_table(text) if final_mode else False
     blank = check_blank_cells(tex, text) if not final_mode else None
     test_evidence = final_table if final_mode else blank
-    selected_blank = check_selected_placeholders(tex, text)
+    primary_calibration_mode = r'\label{sec:primary-calibration}' in tex
+    selected_blank = check_selected_placeholders(tex, text) if not primary_calibration_mode else None
+    selected_verified = check_primary_calibration(text) if primary_calibration_mode else selected_blank
     primary_table = check_fixed_200k_table(text)
     labels = all(label in normalize(text) for label in LABELS)
     args.output.mkdir(parents=True, exist_ok=True)
@@ -228,10 +250,13 @@ def main(argv=None):
         writer.writeheader()
         writer.writerows(results)
     paths = sorted({s['csv'] for c in config['claims'] for s in c['values']})
-    summary = dict(passed=not failures and test_evidence and selected_blank and labels and primary_table, registered_claims=len(config['claims']),
+    summary = dict(passed=not failures and test_evidence and selected_verified and labels and primary_table, registered_claims=len(config['claims']),
                    checked_values=len(results), numeric_failures=len(failures), held_out_cells_blank=blank,
                    final_test_table_verified=final_table, final_test_values_checked=40 if final_table else 0,
                    selected_calibration_cells_blank=selected_blank,
+                   primary_selected_calibration_verified=bool(selected_verified) if primary_calibration_mode else None,
+                   primary_selected_calibration_values_checked=160 if primary_calibration_mode and selected_verified else 0,
+                   primary_calibration_csv_sha256=hashlib.sha256((ROOT/'reports/primary_200k_calibration/tables/aggregate.csv').read_bytes()).hexdigest() if primary_calibration_mode else None,
                    evidence_labels_present=labels, scope=config['scope'],
                    fixed_200k_validation_table=primary_table, fixed_200k_validation_values_checked=80 if primary_table else 0,
                    fixed_200k_validation_csv_sha256=hashlib.sha256((

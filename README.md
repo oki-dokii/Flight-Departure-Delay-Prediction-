@@ -8,6 +8,8 @@ Predict whether a scheduled flight will leave its gate at least 15 minutes late 
 
 The completed submission is on `main`. Start with the [final report](output/pdf/report.pdf), [all validation and test scores](results/g1_200k/final_evaluation/results_summary.md), and [exploratory G3 correction status](reports/g3_chain_v2/README.md).
 
+The repository report now includes [retrospective primary-200k validation calibration](reports/primary_200k_calibration/README.md), completed after the frozen final evaluation. All 240 original selected validation exports were verified; no model or calibrator was fitted and no holdout predictions were used. The published release and its original PDF remain unchanged; the updated repository PDF adds this analysis for review.
+
 Download [final prediction evidence](https://github.com/oki-dokii/Flight-Departure-Delay-Prediction-/releases/tag/final-evaluation-2026-11-30) to verify all 20 saved predictions without training or raw BTS files. The archive contains the frozen configuration, original receipts, portable prediction inventory, checksums and a standalone verifier. See [package instructions](results/g1_200k/final_evaluation/SUBMISSION.md).
 
 

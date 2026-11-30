@@ -1,0 +1,160 @@
+{
+  "aggregation": "unweighted means and population standard deviations across four folds and three seeds; repeated flights are not independent; no pooling or ensemble",
+  "analysis_source_sha256": "a3de67b053309c2767d7452ffd3a847d92232bf100b2a9c19b784891ae402f3e",
+  "bins": "10 per-export probability quantiles; tied edges collapsed; identical probabilities never split; empty bins omitted; observed ranges exported",
+  "bootstrap_replicates": 200,
+  "bootstrap_seed": 20261130,
+  "code_revision": "3449a646821e9b7eba753fa184a839a01a532ad4",
+  "figure_policy": "seed 42, four separate fold curves; no seed averaging",
+  "holdout_predictions_read": false,
+  "identities": {
+    "boosting": {
+      "audit_sha256": null,
+      "cohort_ids_sha256": "96309ea6001584a3462520ee155d7f7b070f1cf8844bfb3a5eaf8a9509b63a85",
+      "development_release": "phase-b-data-v1",
+      "development_sha256": "b98a0a3492a7037c23959ba55f60b3b06f230a0c6b1eada2749ba5782b2f39b0",
+      "feature_group": "G1",
+      "feature_revision": "phase-b-v1",
+      "feature_sha256": {
+        "360": "e59bd1b569442e63b82cc9131edcebe98762ef72e9f0b23c4743642f8486f0b0",
+        "60": "dfe77ce85045f597bf6b63202954a947130a26027d9f395c4919ccdb3c1feec4"
+      },
+      "fit_mode": "full_fold",
+      "manifest_sha256": "c62aca9a2592617c12eb1d009dae22bf6d798544503db458e8d1fedc932966fd",
+      "pilot": true,
+      "revision": "c54898849d3e5fc089be843a16095ba7c9f9b8e4",
+      "run_id": "p5-0d1b98f452bb5ca4e9727751a68dcad1f939fe6b296893bcb58b7f9423c544e7"
+    },
+    "classical": {
+      "audit_sha256": null,
+      "class_weights": true,
+      "cohort_ids_sha256": "96309ea6001584a3462520ee155d7f7b070f1cf8844bfb3a5eaf8a9509b63a85",
+      "cohort_rows": 200000,
+      "development_release": "phase-b-data-v1",
+      "development_sha256": "b98a0a3492a7037c23959ba55f60b3b06f230a0c6b1eada2749ba5782b2f39b0",
+      "feature_group": "G1",
+      "feature_revision": "phase-b-v1",
+      "feature_sha256": {
+        "360": "e59bd1b569442e63b82cc9131edcebe98762ef72e9f0b23c4743642f8486f0b0",
+        "60": "dfe77ce85045f597bf6b63202954a947130a26027d9f395c4919ccdb3c1feec4"
+      },
+      "fit_mode": "full_fold",
+      "forest_jobs": 2,
+      "manifest_sha256": "c62aca9a2592617c12eb1d009dae22bf6d798544503db458e8d1fedc932966fd",
+      "parent_manifest_sha256": "e23954c654b3da37b9e95b5db337b2a5fed7db5083550972052c3f9505338e39",
+      "pca_forest_trees": null,
+      "pilot": true,
+      "predictors": [
+        [
+          "hour_sin",
+          "numeric"
+        ],
+        [
+          "hour_cos",
+          "numeric"
+        ],
+        [
+          "dow_sin",
+          "numeric"
+        ],
+        [
+          "dow_cos",
+          "numeric"
+        ],
+        [
+          "month",
+          "numeric"
+        ],
+        [
+          "crs_elapsed_min",
+          "numeric"
+        ],
+        [
+          "distance",
+          "numeric"
+        ],
+        [
+          "carrier",
+          "categorical"
+        ],
+        [
+          "origin",
+          "categorical"
+        ],
+        [
+          "dest",
+          "categorical"
+        ],
+        [
+          "origin_departures_3h",
+          "numeric"
+        ],
+        [
+          "origin_late_rate_3h",
+          "numeric"
+        ]
+      ],
+      "python": "3.12.5",
+      "revision": "c54898849d3e5fc089be843a16095ba7c9f9b8e4",
+      "run_id": "0d1b98f452bb5ca4e9727751a68dcad1f939fe6b296893bcb58b7f9423c544e7",
+      "source_sha256": {
+        "alert_metrics.py": "2926b1767240dafc0ae50b7486b1afa20896f07486fce8a0b25651c1e46fd550",
+        "evaluate.py": "68dbbb32836367739bf3edd8e068b21ef15441918521ff258210ab2fda4262a6",
+        "models_classical.py": "ab32f5270e7fac5786dca86b7ee0ac9c1e5534745cb89896a6a447fbf07c4874",
+        "phase_b_classical.py": "79aacb424aa17197818f7c7270cb7051f80b5aed6c00b8010a5a24cc47978b0f",
+        "run_classical.py": "f6722b8e42f6f140c5e18ad53f17c924756678af0b5d19f62063601cb5383617",
+        "splits.py": "741b7df2322550bbe39d6d74e1adce4d5b6c0cb851c186ec45c6652975996f1c"
+      },
+      "versions": {
+        "numpy": "2.2.6",
+        "pandas": "2.2.3",
+        "pyarrow": "20.0.0",
+        "scikit-learn": "1.6.1",
+        "scipy": "1.18.1"
+      }
+    }
+  },
+  "intervals": "95% percentile whole scheduled-UTC-day bootstrap; fixed bins; conditional on fitted model; not refitting uncertainty or all between-day dependence",
+  "mode": "retrospective_selected_200k_validation_after_final_evaluation",
+  "no_model_or_calibrator_fit": true,
+  "output_sha256": {
+    "calibration_table.tex": "0262f0e519ebfa0d50ef81961465fd7a94b265ff573d836c1e4b886581d1be55",
+    "figures/all_models_360.png": "6184bb1bd5e616fd13e681a7c47c08ad4888b2c5df2d536d68d6ecbc526a0999",
+    "figures/all_models_60.png": "ef4e7a60da2fccf09b155a573f177e3691fe9b800b851b0bbb1423d8eb6b7d1b",
+    "figures/lightgbm_reliability.png": "4d8871c1fa73d6600945f8b30efc34e091aeaab46138f0c480e863423378947a",
+    "tables/aggregate.csv": "55a1977f61efbff7f561e8bd328eaae5d81205ab152bec43951eca5c8b0aadbc",
+    "tables/per_export.csv": "1082a8302ea9cb4010aec9e08fba6c39c8da26690c34954d13a44e853923f2b9",
+    "tables/reliability_bins.csv": "efb085f53c936b054c1a441e029a44f4595b7880dfa836ad38a5295475500231",
+    "tables/source_predictions.csv": "699fc576e5c3f691f55842508f4ba11ec0a0e97356d13dd31bcd1b3ce9ed0e08"
+  },
+  "package_sha256": {
+    "development.parquet": "b98a0a3492a7037c23959ba55f60b3b06f230a0c6b1eada2749ba5782b2f39b0",
+    "features_G0_360m.parquet": "890cfeae91048848931349de590b480fa3afd903dba5079afb296a6596414575",
+    "features_G0_60m.parquet": "37c6991d97bb23174d971cbb8db670af1fc5f74b4967bb2d43f595dbee5ccc6c",
+    "features_G1_360m.parquet": "e59bd1b569442e63b82cc9131edcebe98762ef72e9f0b23c4743642f8486f0b0",
+    "features_G1_60m.parquet": "dfe77ce85045f597bf6b63202954a947130a26027d9f395c4919ccdb3c1feec4",
+    "manifest_G0.json": "e23954c654b3da37b9e95b5db337b2a5fed7db5083550972052c3f9505338e39",
+    "manifest_G1.json": "c62aca9a2592617c12eb1d009dae22bf6d798544503db458e8d1fedc932966fd",
+    "sampled_ids.parquet": "24bf4a31a73c3d893cfdc4b6f61771b08c0e26e36fc10d39b1369778d1392a94",
+    "sampling.json": "11b8d7095f124eebaa0c7d1939df687b9428792ad98785aa9a71a5f2b76782bc"
+  },
+  "source_artifact_sha256": {
+    "results/g1_200k/boosting_recipes.json": "a5d9ff65cb3ac5e72b92c9563f148bb66fc707b93e304e5bfca707113562f563",
+    "results/g1_200k/final_preparation/validation_prediction_index.csv": "2bfc4ad75e95266f9090542b61ea2746e2a4e850688f34f9688b32329c92dd11",
+    "results/g1_200k/master_results.csv": "a1aafd2bf8fd5ad8eeeca583b96d10d055daa1d701fbc8933d98278ed8fd6360",
+    "results/g1_200k/selected_recipes.json": "ccba153592b363d908f2b250a7160d84fc5f8929fd2de00c7195eae6c1c736fc"
+  },
+  "source_code_sha256": {
+    "src/calibration.py": "6329d9488d9bbb4dc8c64c76b677b301aba5873edfe3d9386355c2b4f58bb8ff",
+    "src/primary_calibration.py": "a3de67b053309c2767d7452ffd3a847d92232bf100b2a9c19b784891ae402f3e",
+    "src/selected_calibration.py": "6d3b28a2c4f2b959d0dcf5a1637f4fc3de77653e5a3c2387fd6e7ff3e9911abd",
+    "tools/prepare_200k_final.py": "e0cf721e48dc37345b38ba6ef141b42aa42888402d68845fbe4845222d41ca6f"
+  },
+  "verified_exports": 240,
+  "versions": {
+    "matplotlib": "3.10.3",
+    "numpy": "2.2.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.6.1"
+  }
+}
