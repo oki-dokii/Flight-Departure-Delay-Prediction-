@@ -133,7 +133,11 @@ Both analysis CLIs use the reviewed derived-feature gate; `--manifest` supports 
 
 `python -m src.eda` regenerates the source audit, tables and figures. It writes computed issues to `reports/data_quality_generated.csv` and observations to `reports/eda_generated.md`; curated audit prose, limitations, reviews, issue rows and prior observations are preserved. New source audit decisions belong in `src.eda.audit_columns`, derived feature definitions in `src.p2_registry`, and written scoped approvals in `reports/audit_assumptions.json`.
 
-### P2 weather and selected-prediction handoff
+### Exploratory weather correction (weather-v2)
+
+[Weather-v2 source semantics, development audit and reproduction](reports/weather_v2/README.md) supersede the missing-to-zero and observation-only join rules for new G2 builds. Unknown measurements stay null; trace and partial missingness are explicit. Availability requires measured receipt evidence or a named assumed latency, independently of the six-hour observation-age limit. PBI remains unavailable; PPG uses the explicit NSTU identity candidate. Mapping exposure is 99.5760% of 5,749,040 eligible development flights, **not measured weather coverage**. Raw bounded development weather is missing, so corrected missingness/age audits and the prespecified 0/15/30/60-minute predictive comparison remain unexecuted. Historical G2/G3 scores retain their original revisions. No primary model, final prediction or release asset is replaced. The old mixed-period loader fails closed; use the separately versioned builder described in the contract.
+
+### P2 weather and selected-prediction handoff (historical)
 
 The user-selected missing indicator is `weather_missing`; P3 must rename its delivered `wx_weather_missing` and regenerate matrices/manifests/hashes. The [weather audit](reports/weather_audit.md) records the six pending candidates, timing/missingness findings and PBI/PPG mapping review. `WEATHER_SOURCE_AUDIT.csv` inventories external lineage separately from the source-Parquet audit. None of these rows grants checkpoint approval while A-WEATHER is pending.
 

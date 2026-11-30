@@ -87,6 +87,7 @@ def build_features(
     station_map: Optional[pd.DataFrame] = None,
     feature_group: Optional[str] = None,
     congestion_history_df: Optional[pd.DataFrame] = None,
+    weather_revision: Optional[str] = None,
 ) -> pd.DataFrame:
     """Build feature matrix X for a given prediction checkpoint delta.
 
@@ -170,7 +171,18 @@ def build_features(
     # Group G2: Origin Surface Weather by T (Strict Backward asof Join <= T)
     # =========================================================================
     if use_weather:
-        X = _add_weather_features(df, cutoff, X, weather_obs=weather_obs, station_map=station_map)
+        if weather_revision is not None:
+            if weather_revision != 'weather-v2' or feature_group != 'G2':
+                raise ValueError('weather-v2 is an explicit, separate G2 revision; G3 is unchanged')
+            from src.weather_v2 import features as corrected_weather
+            if weather_obs is None or station_map is None:
+                raise ValueError('weather-v2 requires normalized development weather and an explicit map')
+            wx, _ = corrected_weather(df,cutoff,weather_obs,station_map)
+            for column in wx:X[column]=wx[column]
+        else:
+            if weather_obs is not None and 'available_at_utc' in weather_obs:
+                raise ValueError('Explicit weather-v2 revision required; do not discard availability timestamps')
+            X = _add_weather_features(df, cutoff, X, weather_obs=weather_obs, station_map=station_map)
 
     # =========================================================================
     # Group G3: Optional / Decision D1 Ablation Inbound Aircraft Chain (Tail_Number)

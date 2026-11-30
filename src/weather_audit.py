@@ -18,7 +18,8 @@ def weather_missingness(frame):
         raise ValueError('weather_missing must be nonmissing binary')
     if frame.loc[flag.eq(1), columns].notna().any().any():
         raise ValueError('Missing/stale weather must leave numeric values null')
-    if frame.loc[flag.eq(0), columns].isna().all(axis=1).any():
+    trace = frame.get('wx_precip_trace', pd.Series(0,index=frame.index)).eq(1)
+    if (frame[columns].isna().all(axis=1) & flag.eq(0) & ~trace).any():
         raise ValueError('Available weather row has no measurements')
     return pd.DataFrame([dict(feature=c, rows=len(frame), missing_n=int(frame[c].isna().sum()),
         available_n=int(frame[c].notna().sum()), report_missing_n=int(flag.sum()),

@@ -1,0 +1,20 @@
+[
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network/AZOS.geojson",
+    "sha256": "50019cf00eb21414808a49b3fe3e0a68cb0b7cbd7cdc1ebd66174cfc21874813",
+    "snapshot_date": "2026-11-30",
+    "scope": "static metadata only; no observations"
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network/FL_ASOS.geojson",
+    "sha256": "e57895c10ed6138c7cd962607a3351384f93bcf38330c3b03bf7bd9ba32f5a0a",
+    "snapshot_date": "2026-11-30",
+    "scope": "static metadata only; no observations"
+  },
+  {
+    "url": "https://mesonet.agron.iastate.edu/geojson/network/AS_ASOS.geojson",
+    "sha256": "10169c874b5421d7b9f98a4288a9ac9b1a59ae38db945da9c397fe1fc614a44f",
+    "snapshot_date": "2026-11-30",
+    "scope": "static metadata only; no observations"
+  }
+]
